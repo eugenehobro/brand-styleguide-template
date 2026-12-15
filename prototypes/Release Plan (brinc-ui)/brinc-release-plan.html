@@ -6362,11 +6362,19 @@
   .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 16px var(--spacing-xl); border: 1px solid var(--color-divider); border-radius: var(--radius-lg); background: transparent; color: var(--color-body-primary); cursor: pointer; white-space: nowrap; text-decoration: none; transition: border-color .3s ease-out, color .3s ease-out; }
   .ghost:hover { border-color: var(--color-brand-blue); color: var(--color-body-primary); }
   .ghost svg { width: 1em; height: 1em; flex: none; }
-  /* Column visibility: an icon-only ghost button, with the hidden count beside the eye */
-  .eye-btn { padding-inline: var(--spacing-lg); }
-  .eye-btn svg { width: 1.35em; height: 1.35em; }
-  .eye-n:empty { display: none; }
-  .eye-n { color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  /* Column visibility: a quiet eye button at the end of the table header */
+  th.col-ctl, td.col-ctl { width: 1%; padding-left: 0; text-align: right; }
+  .col-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-xxs); color: var(--color-body-secondary); white-space: nowrap; text-transform: none; transition: color .3s ease-out, background-color .3s ease-out; }
+  .col-btn:hover, .col-btn:focus-visible { color: var(--color-body-primary); background: var(--color-page-3); }
+  .col-btn svg { width: 1.4em; height: 1.4em; flex: none; }
+  /* Publication date: the pencil shows only on hover, so a stray click does nothing */
+  .date-cell { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-xs); }
+  .date-edit { all: unset; cursor: pointer; display: inline-flex; padding: 4px; border-radius: var(--radius-xxs); color: var(--color-body-secondary); opacity: 0; transition: opacity .2s ease-out, color .3s ease-out, background-color .3s ease-out; }
+  .date-edit svg { width: 16px; height: 16px; }
+  tr:hover .date-edit, .task:hover .date-edit, .date-edit:focus-visible { opacity: 1; }
+  .date-edit:hover { color: var(--color-body-primary); background: var(--color-page-3); }
+  .task .t { display: flex; align-items: center; gap: 4px; }
+  dialog.confirm { width: min(480px, calc(100vw - 32px)); }
   td .cu { font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: var(--text-caption--letter-spacing); text-transform: uppercase; color: var(--color-body-secondary); white-space: nowrap; }
   .menu .col-row svg { width: 1.15em; height: 1.15em; flex: none; color: var(--color-body-primary); }
   .menu .col-row[aria-checked="false"] { color: var(--color-body-secondary); }
@@ -6557,7 +6565,7 @@
   .menu form .r { display: flex; gap: var(--spacing-xs); justify-content: flex-end; }
 
   /* Dialogs */
-  dialog { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 0; width: min(760px, calc(100vw - 32px)); background: var(--color-page-1); color: var(--color-body-primary); box-shadow: var(--rp-pop-shadow); }
+  dialog { margin: auto; border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 0; width: min(760px, calc(100vw - 32px)); background: var(--color-page-1); color: var(--color-body-primary); box-shadow: var(--rp-pop-shadow); }
   dialog::backdrop { background: color-mix(in srgb, var(--color-section-black) 55%, transparent); backdrop-filter: blur(var(--blur-xxs)); }
   .dlg-head { padding: var(--spacing-lg) var(--spacing-xl); border-bottom: 1px solid var(--color-divider); display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-sm); }
   .dlg-head h2 { margin: 0; }
@@ -6629,7 +6637,6 @@
       </button>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
       <button class="ghost" id="mapBtn" type="button">Columns</button>
-      <button class="ghost eye-btn" id="colsBtn" type="button" aria-haspopup="menu" aria-label="Show or hide table columns" title="Show or hide table columns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="eye-n" id="colsHidden"></span></button>
       <button class="ghost" id="helpBtn" type="button">How to export</button>
       <a class="ghost" id="listLink" target="_blank" rel="noopener">Open ClickUp
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"/></svg>
@@ -6703,6 +6710,15 @@
     <button class="ghost sm" id="resetBtn" type="button">Reset to the Dec 15 export</button>
     <div class="actions"><button class="ghost sm" data-close type="button">Cancel</button><button class="brinc-button brinc-button--primary sm" id="applyMap" type="button">Apply</button></div>
   </div>
+</dialog>
+
+<dialog id="dateDlg" aria-labelledby="dateTitle" class="typo-body-14 confirm">
+  <div class="dlg-head"><h2 id="dateTitle" class="typo-h5">Change the publication date?</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <p style="margin-top:0">Are you sure you want to change the publication date?</p>
+    <p class="note" id="dateWhat" style="margin-bottom:0"></p>
+  </div>
+  <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" id="dateYes" type="button">Yes, change it</button><button class="brinc-button brinc-button--primary sm" id="dateNo" data-close type="button">No</button></div></div>
 </dialog>
 
 <dialog id="helpDlg" aria-labelledby="helpTitle" class="typo-body-14">
@@ -6885,6 +6901,7 @@ const ICON_FGLYPH = '<span class="brinc-filter__glyph" aria-hidden="true"><svg v
 const checkbox = (attrs, label, cls) => `<label class="brinc-checkbox${cls ? ' ' + cls : ''}"><span class="brinc-checkbox__control"><input type="checkbox" class="brinc-checkbox__field" ${attrs}>${ICON_TICK}</span><span class="brinc-checkbox__label">${label}</span></label>`;
 const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6A17.3 17.3 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
+const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="m14.5 5.5 3 3"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>';
 
 const prefs = Object.assign({ tz: CONFIG.zones[0].id, view: 'timeline', hobroOpen: false, hiddenCols: ['clickup'] }, store.get(PREFS_KEY) || {});
@@ -7157,11 +7174,14 @@ function buildTasks(ds) {
     const sources = [...new Set([...fileUrls, ...added])].filter(u => !removed.has(u)).map(u => ({ url: u, manual: added.includes(u) && !fileUrls.includes(u) }));
     const tags = String(g(row, 'type') || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
     const typeTag = tags.find(t => !/^design$/i.test(t)) || tags[0] || '';
+    let ts = w && w.hasTime ? zonedToUtc(w, srcTz) : null, dateOnly = w && !w.hasTime ? dayKeyOf(w) : null;
+    const pe = e.publishAt;
+    if (pe && pe.v != null && (!w || pe.at >= (ds.uploadedAt || 0))) { ts = pe.v; dateOnly = null; w = Object.assign(wallFromTs(pe.v, srcTz), { hasTime: true }); }
     out.push({
       key, id, name, parent, url, rawStatus,
       status: STATUS[statusKey] ? statusKey : 'not_started', statusEdited: status.edited,
       executor: executor.v || '', team: team.v || '',
-      w, ts: w && w.hasTime ? zonedToUtc(w, srcTz) : null, dateOnly: w && !w.hasTime ? dayKeyOf(w) : null,
+      w, ts, dateOnly,
       type: typeTag ? typeTag.replace(/^./, c => c.toUpperCase()) : '',
       sources, notes: String(g(row, 'notes') || '').trim(), wf: e.wf || {}
     });
@@ -7263,8 +7283,9 @@ function renderProgress() {
   const inWork = tasks.filter(t => ['hobro_progress', 'brinc_progress', 'hobro_revisions', 'not_started'].includes(t.status));
   const prog = inWork.length, hp = inWork.filter(t => t.team === 'Hobro').length, bp = inWork.filter(t => t.team === 'BRINC').length, np = prog - hp - bp;
   const stat = (key, n, label, hint, warn) => `<button type="button" class="stat${warn ? ' warn' : ''}" data-status="${key}" aria-pressed="${active === key}"><span class="n typo-h4">${n}</span><span class="h typo-body-14"><b>${label}</b>${hint ? ' · ' + hint : ''}</span></button>`;
+  const rdy = counts.ready || 0, rpct = total ? Math.round(rdy / total * 100) : 0;
   $('#progress').innerHTML = `
-    <div class="p-head"><div><div class="label typo-label-12">Published</div><div class="p-big"><span class="typo-h3">${pub}</span><small class="typo-body-14">of ${total} tasks</small></div></div><div class="label typo-body-14">${pct}% of the launch is live</div></div>
+    <div class="p-head"><div><div class="label typo-label-12">Ready to publish</div><div class="p-big"><span class="typo-h3">${rdy}</span><small class="typo-body-14">of ${total} tasks</small></div></div><div class="label typo-body-14">${rpct}% of the launch is ready to publish</div></div>
     <div class="bar${active !== 'all' && STATUS[active] ? ' dim' : ''}" role="img" aria-label="Tasks by release status">${segs}</div>
     <div class="legend">${legend}</div>
     <div class="stats">
@@ -7312,7 +7333,7 @@ function renderFilters() {
 
 /* ---------------- Render: views ---------------- */
 function taskCard(t, z, now) {
-  const time = t.ts != null ? `<div class="t typo-h6" title="${esc(fmtTime(t.ts, altZone(z.id).id))} ${esc(altZone(z.id).short)}">${esc(fmtTime(t.ts, z.id))}</div>` : `<div class="t muted typo-body-14">${t.dateOnly ? 'Any time' : 'No date'}</div>`;
+  const time = t.ts != null ? `<div class="t typo-h6" title="${esc(fmtTime(t.ts, altZone(z.id).id))} ${esc(altZone(z.id).short)}">${esc(fmtTime(t.ts, z.id))}${dateEditBtn(t)}</div>` : `<div class="t muted typo-body-14">${t.dateOnly ? 'Any time' : 'No date'}${dateEditBtn(t)}</div>`;
   const meta = [];
   if (t.type) meta.push(`<span>${esc(t.type)}</span>`);
   const src = sourcesBlock(t, false); if (src) meta.push(src);
@@ -7357,6 +7378,8 @@ function renderTimeline(list) {
   if (nodate.length) html += `<section class="day"><div class="day-head"><h2 class="typo-h4">No publication date</h2><span class="meta typo-body-14">${nodate.length} task${nodate.length === 1 ? '' : 's'}</span></div><div class="hour nohour"><div class="items">${nodate.map(t => taskCard(t, z, now)).join('')}</div></div></section>`;
   return html || `<div class="card empty-msg">No tasks match these filters.</div>`;
 }
+const dateEditBtn = t => `<button type="button" class="date-edit" data-act="date" data-key="${esc(t.key)}" aria-label="Change publication date" title="Change publication date">${ICON_PENCIL}</button>`;
+const dateTd = (t, z, now) => `<td class="num"><div class="date-cell">${dateEditBtn(t)}<div>${whenCell(t, z, now)}</div></div></td>`;
 function whenCell(t, z, now) {
   if (t.ts != null) { const p = partsIn(t.ts, z.id); return `${esc(fmtHM(p.h, p.mi))}<span class="d">${esc(shortDay(dayKeyOf(p)))}</span>${isLate(t, now) ? '<span class="late typo-label-12">Late</span>' : ''}`; }
   if (t.dateOnly) return `<span class="muted">Any time</span><span class="d">${esc(shortDay(t.dateOnly))}</span>`;
@@ -7374,18 +7397,16 @@ const TABLE_COLS = [
   { key: 'executor', label: 'Executor', head: () => th('executor', 'Executor'), cell: t => `<td><button type="button" class="edit ${t.executor ? 'who' : 'who empty'}" data-act="executor" data-key="${esc(t.key)}" title="Change executor"><span>${t.executor ? esc(t.executor) : 'Set executor'}</span>${ICON_CARET}</button></td>` },
   { key: 'sources',  label: 'Sources', head: () => '<th>Sources</th>', cell: t => `<td>${sourcesBlock(t, true)}</td>` },
   { key: 'clickup',  label: 'ClickUp status', head: () => th('rawStatus', 'ClickUp status'), cell: t => `<td><span class="cu">${esc(t.rawStatus)}</span></td>` },
-  { key: 'time',     label: 'Publication', head: z => th('time', `Publication (${z.short})`, 'num'), cell: (t, z, now) => `<td class="num">${whenCell(t, z, now)}</td>` }
+  { key: 'time',     label: 'Publication', head: z => th('time', `Publication (${z.short})`, 'num'), cell: (t, z, now) => dateTd(t, z, now) }
 ];
 const colShown = c => c.fixed || !prefs.hiddenCols.includes(c.key);
 function renderTable(list) {
   const z = zoneById(prefs.tz), now = Date.now(); const rows = sorted(list);
   if (!rows.length) return `<div class="card empty-msg">No tasks match these filters.</div>`;
   const cols = TABLE_COLS.filter(colShown);
-  return `<div class="card tbl-wrap"><table><thead><tr>${cols.map(c => c.head(z)).join('')}</tr></thead><tbody>${rows.map(t => `<tr>${cols.map(c => c.cell(t, z, now)).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-function updateColsBadge() {
-  const n = TABLE_COLS.filter(c => !colShown(c)).length;
-  $('#colsHidden').textContent = n ? n + ' hidden' : '';
+  const hidden = TABLE_COLS.length - cols.length;
+  const ctl = `<th class="col-ctl"><button type="button" class="col-btn" data-cols aria-haspopup="menu" aria-label="Show or hide columns" title="Show or hide columns">${ICON_EYE}${hidden ? `<span>${hidden} hidden</span>` : ''}</button></th>`;
+  return `<div class="card tbl-wrap"><table><thead><tr>${cols.map(c => c.head(z)).join('')}${ctl}</tr></thead><tbody>${rows.map(t => `<tr>${cols.map(c => c.cell(t, z, now)).join('')}<td class="col-ctl"></td></tr>`).join('')}</tbody></table></div>`;
 }
 function colsMenuHtml() {
   const rows = TABLE_COLS.map(c => {
@@ -7404,6 +7425,7 @@ function colsMenu(anchor) {
     if (key === '__all') prefs.hiddenCols = [];
     else prefs.hiddenCols = prefs.hiddenCols.includes(key) ? prefs.hiddenCols.filter(k => k !== key) : [...prefs.hiddenCols, key];
     savePrefs(); render();
+    anchor = document.querySelector('[data-cols]') || anchor; menuAnchor = anchor;
     menuEl.innerHTML = colsMenuHtml(); placeMenu(anchor);
     const same = menuEl.querySelector(`[data-col="${key === '__all' ? 'task' : key}"]`); if (same) same.focus({ preventScroll: true });
     if (prefs.view !== 'table') toast(prefs.hiddenCols.includes(key) ? 'Column hidden in the Table view.' : 'Column shown in the Table view.');
@@ -7418,7 +7440,7 @@ function renderWorkflow(list) {
   if (!rows.length) return head + `<div class="card empty-msg">No Hobro tasks match these filters.</div>`;
   return head + `<div class="card tbl-wrap"><table><thead><tr>${th('name', 'Task')}${th('executor', 'Executor')}${CONFIG.workflow.map(s => `<th>${esc(s.label)}</th>`).join('')}<th>Done</th>${th('time', `Publication (${z.short})`, 'num')}</tr></thead><tbody>${rows.map(t => {
     const states = CONFIG.workflow.map(s => wfState(t, s)); const done = states.filter(s => s.done).length;
-    return `<tr><td class="nm">${taskName(t)}</td><td>${t.executor ? esc(t.executor) : '<span class="muted">-</span>'}</td>${CONFIG.workflow.map((s, i) => `<td><span class="step"><button type="button" class="tick${states[i].done ? ' on' : ''}" data-act="wftick" data-key="${esc(t.key)}" data-step="${s.key}" aria-pressed="${states[i].done}" aria-label="${esc(s.label)} done">${ICON_CHECK}</button><button type="button" class="owner${states[i].owner ? '' : ' unset'}" data-act="wfowner" data-key="${esc(t.key)}" data-step="${s.key}">${esc(states[i].owner || 'Set owner')}</button></span></td>`).join('')}<td class="wfprog">${done}/${CONFIG.workflow.length}</td><td class="num">${whenCell(t, z, now)}</td></tr>`;
+    return `<tr><td class="nm">${taskName(t)}</td><td>${t.executor ? esc(t.executor) : '<span class="muted">-</span>'}</td>${CONFIG.workflow.map((s, i) => `<td><span class="step"><button type="button" class="tick${states[i].done ? ' on' : ''}" data-act="wftick" data-key="${esc(t.key)}" data-step="${s.key}" aria-pressed="${states[i].done}" aria-label="${esc(s.label)} done">${ICON_CHECK}</button><button type="button" class="owner${states[i].owner ? '' : ' unset'}" data-act="wfowner" data-key="${esc(t.key)}" data-step="${s.key}">${esc(states[i].owner || 'Set owner')}</button></span></td>`).join('')}<td class="wfprog">${done}/${CONFIG.workflow.length}</td>${dateTd(t, z, now)}</tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function renderChecklist() {
@@ -7431,7 +7453,7 @@ function renderChecklist() {
   $('#checkBody').innerHTML = `<div class="cl-grid">${groups}</div><div class="rollback">${CONFIG.rollback.map(r => `<div><h3 class="typo-h6">${esc(r.title)}</h3><p>${esc(r.text)}</p></div>`).join('')}</div>`;
 }
 function render() {
-  updateColsBadge(); renderHeader(); renderStrip(); renderProgress(); renderPeople(); renderFilters();
+  renderHeader(); renderStrip(); renderProgress(); renderPeople(); renderFilters();
   const list = applyFilters(tasks);
   $('#countNote').textContent = list.length === tasks.length ? `${tasks.length} tasks` : `${list.length} of ${tasks.length} tasks`;
   $('#view').innerHTML = prefs.view === 'table' ? renderTable(list) : prefs.view === 'workflow' ? renderWorkflow(list) : renderTimeline(list);
@@ -7473,6 +7495,38 @@ function executorMenu(anchor, t) {
 function teamMenu(anchor, t) {
   openMenu(anchor, CONFIG.teams.map(tm => opt(tm.key, tm.label, t.team, teamBadge(tm.key))).join('') + '<hr>' + opt('', 'No team', t.team), v => { setEdit(t.key, 'team', v); rebuild(); });
 }
+function dateMenu(anchor, t) {
+  const z = zoneById(prefs.tz); let val = '';
+  if (t.ts != null) { const p = partsIn(t.ts, z.id); val = p.y + '-' + pad(p.m) + '-' + pad(p.d) + 'T' + pad(p.h) + ':' + pad(p.mi); }
+  else if (t.dateOnly) val = t.dateOnly + 'T09:00';
+  openMenu(anchor, `<form><div class="brinc-input"><label class="brinc-input__label" for="pubAt">Publication date and time (${esc(z.short)})</label><input id="pubAt" type="datetime-local" class="brinc-input__field" value="${val}" required></div><div class="r"><button type="button" class="ghost sm" data-cancel>Cancel</button><button type="submit" class="brinc-button brinc-button--primary sm">Save</button></div></form>`, () => {});
+  const form = menuEl.querySelector('form');
+  menuEl.querySelector('[data-cancel]').onclick = closeMenu;
+  form.onsubmit = e => {
+    e.preventDefault();
+    const m = form.querySelector('input').value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) { toast('Pick a date and a time.', true); return; }
+    const ts = zonedToUtc({ y: +m[1], m: +m[2], d: +m[3], h: +m[4], mi: +m[5] }, z.id);
+    closeMenu();
+    if (ts === t.ts) { toast('The publication date is unchanged.'); return; }
+    confirmDate(t, ts);
+  };
+}
+let pendingDate = null;
+function confirmDate(t, ts) {
+  const z = zoneById(prefs.tz);
+  const fmt = v => `${shortDay(dayKeyOf(partsIn(v, z.id)))}, ${fmtTime(v, z.id)} ${z.short}`;
+  const from = t.ts != null ? fmt(t.ts) : t.dateOnly ? shortDay(t.dateOnly) + ', any time' : 'no date';
+  pendingDate = { key: t.key, ts };
+  $('#dateWhat').innerHTML = `<b>${esc(t.name)}</b><br>From ${esc(from)} to <b>${esc(fmt(ts))}</b>`;
+  $('#dateDlg').showModal(); $('#dateNo').focus();
+}
+$('#dateYes').onclick = () => {
+  if (!pendingDate) return;
+  setEdit(pendingDate.key, 'publishAt', pendingDate.ts); pendingDate = null;
+  $('#dateDlg').close(); rebuild(); toast('Publication date changed.');
+};
+$('#dateDlg').addEventListener('close', () => { pendingDate = null; });
 function addSourceMenu(anchor, t) {
   openMenu(anchor, `<form><div class="brinc-input"><label class="brinc-input__label" for="srcUrl">Add a link (Figma, Frame.io, Google Drive...)</label><input id="srcUrl" type="url" class="brinc-input__field" placeholder="https://" required></div><div class="r"><button type="button" class="ghost sm" data-cancel>Cancel</button><button type="submit" class="brinc-button brinc-button--primary sm">Add</button></div></form>`, () => {});
   const form = menuEl.querySelector('form');
@@ -7484,13 +7538,15 @@ function addSourceMenu(anchor, t) {
     ed.removedSources = (ed.removedSources || []).filter(u => u !== url); saveEdits(); closeMenu(); rebuild(); toast(`${sourceKind(url).label} link added.`);
   };
 }
-document.addEventListener('mousedown', e => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest('[data-act]')) closeMenu(); });
+document.addEventListener('mousedown', e => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest('[data-act],[data-cols]')) closeMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuEl) { e.preventDefault(); closeMenu(); } });
 window.addEventListener('resize', closeMenu);
 
 $('#view').addEventListener('click', e => {
   const th = e.target.closest('th[data-sort]');
   if (th) { const k = th.dataset.sort; sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: 1 }; render(); return; }
+  const cb = e.target.closest('[data-cols]');
+  if (cb) { if (menuEl && menuAnchor && menuAnchor.matches('[data-cols]')) { closeMenu(); return; } colsMenu(cb); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const t = tasks.find(x => x.key === b.dataset.key); if (!t) return;
   const act = b.dataset.act;
@@ -7499,6 +7555,7 @@ $('#view').addEventListener('click', e => {
   else if (act === 'executor') executorMenu(b, t);
   else if (act === 'team') teamMenu(b, t);
   else if (act === 'addsrc') addSourceMenu(b, t);
+  else if (act === 'date') dateMenu(b, t);
   else if (act === 'rmsrc') {
     const ed = editOf(t.key); const url = b.dataset.url;
     ed.sources = (ed.sources || []).filter(s => s.url !== url); ed.removedSources = [...new Set([...(ed.removedSources || []), url])]; saveEdits(); rebuild(); toast('Link removed.');
@@ -7565,7 +7622,6 @@ function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.classNa
 $('#uploadBtn').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
 $('#mapBtn').onclick = openMap;
-$('#colsBtn').onclick = e => { const b = e.currentTarget; if (menuEl && menuAnchor === b) { closeMenu(); return; } colsMenu(b); };
 $('#helpBtn').onclick = () => $('#helpDlg').showModal();
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 $('#tzSeg').onclick = e => { const b = e.target.closest('button[data-tz]'); if (!b) return; prefs.tz = b.dataset.tz; filt.day = 'all'; savePrefs(); render(); };
