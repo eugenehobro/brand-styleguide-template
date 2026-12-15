@@ -6362,6 +6362,18 @@
   .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 16px var(--spacing-xl); border: 1px solid var(--color-divider); border-radius: var(--radius-lg); background: transparent; color: var(--color-body-primary); cursor: pointer; white-space: nowrap; text-decoration: none; transition: border-color .3s ease-out, color .3s ease-out; }
   .ghost:hover { border-color: var(--color-brand-blue); color: var(--color-body-primary); }
   .ghost svg { width: 1em; height: 1em; flex: none; }
+  /* Column visibility: an icon-only ghost button, with the hidden count beside the eye */
+  .eye-btn { padding-inline: var(--spacing-lg); }
+  .eye-btn svg { width: 1.35em; height: 1.35em; }
+  .eye-n:empty { display: none; }
+  .eye-n { color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  td .cu { font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: var(--text-caption--letter-spacing); text-transform: uppercase; color: var(--color-body-secondary); white-space: nowrap; }
+  .menu .col-row svg { width: 1.15em; height: 1.15em; flex: none; color: var(--color-body-primary); }
+  .menu .col-row[aria-checked="false"] { color: var(--color-body-secondary); }
+  .menu .col-row[aria-checked="false"] svg { color: var(--color-body-secondary); }
+  .menu .col-row .st { margin-left: auto; color: var(--color-body-secondary); }
+  .menu .col-row.fixed { cursor: default; opacity: var(--brinc-disabled-opacity); }
+  .menu .col-row.fixed:hover { background: transparent; }
   .ghost.sm, .brinc-button.sm { min-height: 40px; padding: 8px var(--spacing-lg); }
 
   /* Release strip */
@@ -6617,6 +6629,7 @@
       </button>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
       <button class="ghost" id="mapBtn" type="button">Columns</button>
+      <button class="ghost eye-btn" id="colsBtn" type="button" aria-haspopup="menu" aria-label="Show or hide table columns" title="Show or hide table columns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="eye-n" id="colsHidden"></span></button>
       <button class="ghost" id="helpBtn" type="button">How to export</button>
       <a class="ghost" id="listLink" target="_blank" rel="noopener">Open ClickUp
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"/></svg>
@@ -6870,9 +6883,12 @@ const ICON_CHEV = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" st
 const ICON_TICK = '<svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-checkbox__tick"><path d="M10.1811 16C9.9685 16 9.82677 15.9291 9.68504 15.7874L6.2126 12.2441C5.92913 11.9606 5.92913 11.5354 6.2126 11.252C6.49606 10.9685 6.92126 10.9685 7.20472 11.252L10.1811 14.2283L17.1968 7.2126C17.4803 6.92913 17.9055 6.92913 18.189 7.2126C18.4724 7.49606 18.4724 7.92126 18.189 8.20472L10.748 15.7874C10.6063 15.8583 10.3937 16 10.1811 16Z" fill="currentColor"></path></svg>';
 const ICON_FGLYPH = '<span class="brinc-filter__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-filter__mark brinc-filter__mark--add"><path d="M12 1V23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M1 12H23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-filter__mark brinc-filter__mark--drop"><path d="M1 1L23 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M23 1L1 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>';
 const checkbox = (attrs, label, cls) => `<label class="brinc-checkbox${cls ? ' ' + cls : ''}"><span class="brinc-checkbox__control"><input type="checkbox" class="brinc-checkbox__field" ${attrs}>${ICON_TICK}</span><span class="brinc-checkbox__label">${label}</span></label>`;
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6A17.3 17.3 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>';
 
-const prefs = Object.assign({ tz: CONFIG.zones[0].id, view: 'timeline', hobroOpen: false }, store.get(PREFS_KEY) || {});
+const prefs = Object.assign({ tz: CONFIG.zones[0].id, view: 'timeline', hobroOpen: false, hiddenCols: ['clickup'] }, store.get(PREFS_KEY) || {});
+if (!Array.isArray(prefs.hiddenCols)) prefs.hiddenCols = ['clickup'];
 const savePrefs = () => store.set(PREFS_KEY, prefs);
 let dataset = null;
 let tasks = [];
@@ -7350,17 +7366,48 @@ const sortVal = (t, k) => k === 'time' ? (t.ts != null ? t.ts : t.dateOnly ? zon
   : k === 'status' ? ORDER.indexOf(t.status) : k === 'name' ? (t.parent + ' ' + t.name).toLowerCase() : String(t[k] || '~').toLowerCase();
 function sorted(list) { return list.slice().sort((a, b) => { const x = sortVal(a, sort.key), y = sortVal(b, sort.key); return (x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name)) * sort.dir; }); }
 function th(k, l, cls) { return `<th data-sort="${k}" class="${cls || ''}" aria-sort="${sort.key === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(l)}${sort.key === k ? `<span class="arr">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</th>`; }
+/* Table columns. Add a column here and it shows up in the eye menu by itself. */
+const TABLE_COLS = [
+  { key: 'task',     label: 'Task', fixed: true, head: () => th('name', 'Task'), cell: t => `<td class="nm">${taskName(t)}</td>` },
+  { key: 'status',   label: 'Release status', head: () => th('status', 'Release status'), cell: t => `<td>${statusPill(t, true)}</td>` },
+  { key: 'team',     label: 'Assignee', head: () => th('team', 'Assignee'), cell: t => `<td><button type="button" class="edit" data-act="team" data-key="${esc(t.key)}" title="Change team">${teamBadge(t.team)}${ICON_CARET}</button></td>` },
+  { key: 'executor', label: 'Executor', head: () => th('executor', 'Executor'), cell: t => `<td><button type="button" class="edit ${t.executor ? 'who' : 'who empty'}" data-act="executor" data-key="${esc(t.key)}" title="Change executor"><span>${t.executor ? esc(t.executor) : 'Set executor'}</span>${ICON_CARET}</button></td>` },
+  { key: 'sources',  label: 'Sources', head: () => '<th>Sources</th>', cell: t => `<td>${sourcesBlock(t, true)}</td>` },
+  { key: 'clickup',  label: 'ClickUp status', head: () => th('rawStatus', 'ClickUp status'), cell: t => `<td><span class="cu">${esc(t.rawStatus)}</span></td>` },
+  { key: 'time',     label: 'Publication', head: z => th('time', `Publication (${z.short})`, 'num'), cell: (t, z, now) => `<td class="num">${whenCell(t, z, now)}</td>` }
+];
+const colShown = c => c.fixed || !prefs.hiddenCols.includes(c.key);
 function renderTable(list) {
   const z = zoneById(prefs.tz), now = Date.now(); const rows = sorted(list);
   if (!rows.length) return `<div class="card empty-msg">No tasks match these filters.</div>`;
-  return `<div class="card tbl-wrap"><table><thead><tr>${th('name', 'Task')}${th('status', 'Release status')}${th('team', 'Assignee')}${th('executor', 'Executor')}<th>Sources</th>${th('rawStatus', 'ClickUp status')}${th('time', `Publication (${z.short})`, 'num')}</tr></thead><tbody>${rows.map(t => `<tr>
-    <td class="nm">${taskName(t)}</td>
-    <td>${statusPill(t, true)}</td>
-    <td><button type="button" class="edit" data-act="team" data-key="${esc(t.key)}" title="Change team">${teamBadge(t.team)}${ICON_CARET}</button></td>
-    <td><button type="button" class="edit ${t.executor ? 'who' : 'who empty'}" data-act="executor" data-key="${esc(t.key)}" title="Change executor"><span>${t.executor ? esc(t.executor) : 'Set executor'}</span>${ICON_CARET}</button></td>
-    <td>${sourcesBlock(t, true)}</td>
-    <td><span class="cu">${esc(t.rawStatus)}</span></td>
-    <td class="num">${whenCell(t, z, now)}</td></tr>`).join('')}</tbody></table></div>`;
+  const cols = TABLE_COLS.filter(colShown);
+  return `<div class="card tbl-wrap"><table><thead><tr>${cols.map(c => c.head(z)).join('')}</tr></thead><tbody>${rows.map(t => `<tr>${cols.map(c => c.cell(t, z, now)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function updateColsBadge() {
+  const n = TABLE_COLS.filter(c => !colShown(c)).length;
+  $('#colsHidden').textContent = n ? n + ' hidden' : '';
+}
+function colsMenuHtml() {
+  const rows = TABLE_COLS.map(c => {
+    const on = colShown(c);
+    return `<button type="button" role="menuitemcheckbox" class="col-row${c.fixed ? ' fixed' : ''}" data-col="${c.key}" aria-checked="${on}"${c.fixed ? ' aria-disabled="true" title="Always shown"' : ''}>${on ? ICON_EYE : ICON_EYE_OFF}<span>${esc(c.label)}</span><span class="st">${c.fixed ? 'Always shown' : on ? 'Shown' : 'Hidden'}</span></button>`;
+  }).join('');
+  const any = TABLE_COLS.some(c => !colShown(c));
+  return `<div class="grp typo-label-12">Table columns</div>${rows}${any ? '<hr><button type="button" class="col-row" data-col="__all" aria-checked="true">' + ICON_EYE + '<span>Show all columns</span></button>' : ''}`;
+}
+function colsMenu(anchor) {
+  openMenu(anchor, colsMenuHtml(), () => {});
+  menuEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-col]'); if (!b) return;
+    const key = b.dataset.col; const col = TABLE_COLS.find(c => c.key === key);
+    if (col && col.fixed) return;
+    if (key === '__all') prefs.hiddenCols = [];
+    else prefs.hiddenCols = prefs.hiddenCols.includes(key) ? prefs.hiddenCols.filter(k => k !== key) : [...prefs.hiddenCols, key];
+    savePrefs(); render();
+    menuEl.innerHTML = colsMenuHtml(); placeMenu(anchor);
+    const same = menuEl.querySelector(`[data-col="${key === '__all' ? 'task' : key}"]`); if (same) same.focus({ preventScroll: true });
+    if (prefs.view !== 'table') toast(prefs.hiddenCols.includes(key) ? 'Column hidden in the Table view.' : 'Column shown in the Table view.');
+  });
 }
 function wfState(t, step) { const s = (t.wf || {})[step.key] || {}; return { done: !!s.done, owner: s.owner !== undefined ? s.owner : step.owner }; }
 function renderWorkflow(list) {
@@ -7384,7 +7431,7 @@ function renderChecklist() {
   $('#checkBody').innerHTML = `<div class="cl-grid">${groups}</div><div class="rollback">${CONFIG.rollback.map(r => `<div><h3 class="typo-h6">${esc(r.title)}</h3><p>${esc(r.text)}</p></div>`).join('')}</div>`;
 }
 function render() {
-  renderHeader(); renderStrip(); renderProgress(); renderPeople(); renderFilters();
+  updateColsBadge(); renderHeader(); renderStrip(); renderProgress(); renderPeople(); renderFilters();
   const list = applyFilters(tasks);
   $('#countNote').textContent = list.length === tasks.length ? `${tasks.length} tasks` : `${list.length} of ${tasks.length} tasks`;
   $('#view').innerHTML = prefs.view === 'table' ? renderTable(list) : prefs.view === 'workflow' ? renderWorkflow(list) : renderTimeline(list);
@@ -7518,6 +7565,7 @@ function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.classNa
 $('#uploadBtn').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
 $('#mapBtn').onclick = openMap;
+$('#colsBtn').onclick = e => { const b = e.currentTarget; if (menuEl && menuAnchor === b) { closeMenu(); return; } colsMenu(b); };
 $('#helpBtn').onclick = () => $('#helpDlg').showModal();
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 $('#tzSeg').onclick = e => { const b = e.target.closest('button[data-tz]'); if (!b) return; prefs.tz = b.dataset.tz; filt.day = 'all'; savePrefs(); render(); };
