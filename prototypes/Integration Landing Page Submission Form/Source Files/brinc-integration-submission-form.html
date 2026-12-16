@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Your Integration — BRINC</title>
+<style>
+  /* ============================================================
+     CONFIG — see setup guide. Paste your Apps Script Web App URL
+     into SCRIPT_URL in the <script> block at the bottom.
+     ============================================================ */
+  :root{
+    --navy:#0b1f33; --navy2:#122c47; --blue:#1b6ef3; --blue-d:#1258c9;
+    --ink:#1a2430; --muted:#5c6b7a; --line:#dde4ec; --bg:#f4f7fb;
+    --ok:#1e8e5a; --err:#d43c3c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:56px 24px 76px;text-align:center}
+  .hero .brand{font-weight:800;letter-spacing:.35em;font-size:14px;opacity:.85;text-transform:uppercase}
+  .hero h1{font-size:clamp(26px,4vw,40px);margin:14px auto 10px;max-width:760px;font-weight:800}
+  .hero p{max-width:640px;margin:0 auto;opacity:.85;font-size:16px}
+  .wrap{max-width:760px;margin:-40px auto 80px;padding:0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(11,31,51,.08);padding:36px}
+  fieldset{border:0;margin:0 0 8px}
+  legend{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:22px 0 4px}
+  legend:first-of-type{margin-top:0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .field{margin:14px 0 0}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  label .req{color:var(--err)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  input[type=text],input[type=email],input[type=url],select,textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;
+    font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,110,243,.15)}
+  textarea{resize:vertical;min-height:90px}
+  .counter{font-size:12px;color:var(--muted);text-align:right;margin-top:3px}
+  .counter.over{color:var(--err);font-weight:700}
+  .checks{display:flex;gap:18px;flex-wrap:wrap;padding:4px 0}
+  .checks label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;cursor:pointer}
+  .checks input{width:17px;height:17px;accent-color:var(--blue)}
+  .invalid{border-color:var(--err)!important}
+  .errmsg{display:none;background:#fdecec;border:1px solid #f5c2c2;color:#8f1f1f;border-radius:8px;padding:12px 14px;font-size:14px;margin-top:18px}
+  button{margin-top:26px;width:100%;background:var(--blue);color:#fff;border:0;border-radius:9px;
+    padding:15px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+  button:hover{background:var(--blue-d)}
+  button:disabled{opacity:.6;cursor:wait}
+  .success{display:none;text-align:center;padding:30px 10px}
+  .success .tick{width:64px;height:64px;border-radius:50%;background:#e6f5ed;color:var(--ok);
+    font-size:32px;line-height:64px;margin:0 auto 18px}
+  .success h2{margin-bottom:10px}
+  .success p{color:var(--muted);max-width:460px;margin:0 auto}
+  .foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:22px}
+  .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="brand">BRINC · Partner Integrations</div>
+  <h1>Submit your integration for the BRINC Integrations page</h1>
+  <p>Tell us how your product connects with BRINC LiveOps. Our team reviews every submission and will follow up before anything goes live.</p>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>Company &amp; Contact</legend>
+        <div class="row">
+          <div class="field">
+            <label>Integration / Product Name <span class="req">*</span></label>
+            <input type="text" name="integrationName" required maxlength="80" placeholder="e.g. ShotSpotter">
+          </div>
+          <div class="field">
+            <label>Partner Company <span class="req">*</span></label>
+            <input type="text" name="partnerCompany" required maxlength="80" placeholder="e.g. SoundThinking">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Contact Name <span class="req">*</span></label>
+            <input type="text" name="contactName" required maxlength="80">
+          </div>
+          <div class="field">
+            <label>Contact Email <span class="req">*</span></label>
+            <input type="email" name="contactEmail" required maxlength="120">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Classification</legend>
+        <div class="row">
+          <div class="field">
+            <label>Category <span class="req">*</span></label>
+            <select name="category" required>
+              <option value="">Select a category…</option>
+              <option>CAD</option>
+              <option>RTCC</option>
+              <option>DEMS / Evidence</option>
+              <option>Fleet Management</option>
+              <option>Gunshot Detection</option>
+              <option>ALPR</option>
+              <option>911 Audio Sharing</option>
+              <option>Airspace Management</option>
+              <option>Open API</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Newly launched integration?</label>
+            <select name="newBadge">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+            <div class="hint">New integrations get a "New" badge on the listing page.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Industries served <span class="req">*</span></label>
+          <div class="checks" id="tagBox">
+            <label><input type="checkbox" name="tags" value="Law Enforcement"> Law Enforcement</label>
+            <label><input type="checkbox" name="tags" value="Fire"> Fire</label>
+            <label><input type="checkbox" name="tags" value="EMS"> EMS</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Page Content</legend>
+        <div class="field">
+          <label>Listing page short description <span class="req">*</span></label>
+          <textarea name="shortDesc" required maxlength="140" rows="2"
+            placeholder="One punchy sentence shown on your integration card. e.g. 'Instant gunshot alerts, routed straight to your Guardian fleet.'"></textarea>
+          <div class="counter" data-for="shortDesc" data-ideal="90">0 / 90 recommended</div>
+        </div>
+        <div class="field">
+          <label>Full page tagline <span class="req">*</span></label>
+          <input type="text" name="tagline" required maxlength="120"
+            placeholder="Short line shown with your video/photo. e.g. 'Watch how ShotSpotter + Guardian works'">
+        </div>
+        <div class="field">
+          <label>Full page description <span class="req">*</span></label>
+          <textarea name="fullDesc" required rows="8" maxlength="3000"
+            placeholder="3–4 short paragraphs for the 'About this integration' section: what your product does, what the BRINC integration enables, key use cases, and availability/setup."></textarea>
+          <div class="hint">Aim for 3–4 paragraphs. Separate paragraphs with a blank line.</div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Media &amp; Logo</legend>
+        <div class="row">
+          <div class="field">
+            <label>Featured media type</label>
+            <select name="mediaType">
+              <option>Video</option>
+              <option>Photo</option>
+              <option>None</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Media link</label>
+            <input type="url" name="mediaLink" placeholder="YouTube / Vimeo / Drive / Dropbox link">
+            <div class="hint">Shareable link to the video or photo for your page.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Logo file link <span class="req">*</span></label>
+          <input type="url" name="logoLink" required placeholder="Link to your logo (SVG or high-res PNG preferred)">
+          <div class="hint">Drive, Dropbox, or brand-portal link. SVG or transparent PNG, ideally on both light and dark backgrounds.</div>
+        </div>
+        <div class="field">
+          <label>Anything else we should know?</label>
+          <textarea name="notes" rows="3" maxlength="1000" placeholder="Timing constraints, approval requirements, additional links…"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- honeypot -->
+      <div class="hp"><label>Leave this empty</label><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+
+      <div class="errmsg" id="err"></div>
+      <button type="submit" id="btn">Submit for Review</button>
+      <div class="foot">Questions? Email <a href="mailto:integrations@brinc.ai">integrations@brinc.ai</a></div>
+    </form>
+
+    <div class="success" id="ok">
+      <div class="tick">✓</div>
+      <h2>Submission received</h2>
+      <p>Thanks! The BRINC team will review your integration content and reach out at the email you provided. Nothing is published until you've approved the final page.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG: paste your Google Apps Script Web App URL here.
+   (Deploy → New deployment → Web app → 'Anyone' → copy URL)
+   ============================================================ */
+const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+const form = document.getElementById('f');
+const btn = document.getElementById('btn');
+const err = document.getElementById('err');
+
+// live character counter
+document.querySelectorAll('.counter').forEach(el => {
+  const ta = form.elements[el.dataset.for];
+  const ideal = +el.dataset.ideal;
+  ta.addEventListener('input', () => {
+    el.textContent = ta.value.length + ' / ' + ideal + ' recommended';
+    el.classList.toggle('over', ta.value.length > ideal);
+  });
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.style.display = 'none';
+
+  // validation
+  let bad = null;
+  form.querySelectorAll('[required]').forEach(el => {
+    el.classList.remove('invalid');
+    if (!el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value))) {
+      el.classList.add('invalid');
+      bad = bad || el;
+    }
+  });
+  const tags = [...form.querySelectorAll('input[name="tags"]:checked')].map(c => c.value);
+  if (!tags.length) { bad = bad || document.getElementById('tagBox'); }
+  if (bad) {
+    err.textContent = tags.length ? 'Please fill in the highlighted required fields.' :
+      'Please fill in all required fields, including at least one industry.';
+    err.style.display = 'block';
+    bad.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  if (SCRIPT_URL.startsWith('PASTE_')) {
+    err.textContent = 'This form is not connected yet (missing Apps Script URL). Please email integrations@brinc.ai instead.';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  const data = new URLSearchParams(new FormData(form));
+  data.set('tags', tags.join(', '));
+
+  try {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: data });
+    const out = await res.json().catch(() => ({result:'ok'}));
+    if (out.result === 'error') throw new Error(out.message || 'Server error');
+    form.style.display = 'none';
+    document.getElementById('ok').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  } catch (ex) {
+    err.textContent = 'Something went wrong submitting the form. Please try again, or email integrations@brinc.ai.';
+    err.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Submit for Review';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PDF view</title>
+<style>body{background:#444;margin:0;padding:10px}canvas{display:block;margin:0 auto 10px;max-width:100%}pre{color:#fff;white-space:pre-wrap;font:12px monospace}</style>
+</head><body>
+<div id="out"></div><pre id="txt"></pre>
+<script type="module">
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+const doc = await pdfjs.getDocument('original.pdf').promise;
+window.numPages = doc.numPages;
+let text = '';
+for (let i = 1; i <= doc.numPages; i++) {
+  const p = await doc.getPage(i);
+  const vp = p.getViewport({ scale: 1 });
+  const c = document.createElement('canvas'); c.id = 'p' + i;
+  const s = 1200 / vp.width; const v2 = p.getViewport({ scale: s });
+  c.width = v2.width; c.height = v2.height;
+  document.getElementById('out').appendChild(c);
+  await p.render({ canvasContext: c.getContext('2d'), viewport: v2 }).promise;
+  const t = await p.getTextContent();
+  text += `\n=== PAGE ${i} (${vp.width}x${vp.height}) ===\n` + t.items.map(x => x.str).join(' | ');
+}
+document.getElementById('txt').textContent = text;
+window.done = true;
+</script></body></html>

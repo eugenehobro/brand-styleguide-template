@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BRINC — Technology in the Service of Public Safety</title>
+
+    <!-- @brinc/ui: one stylesheet, one script. Served from the project root so
+         brinc.css keeps its fonts/ and assets/ neighbours. -->
+    <link rel="stylesheet" href="/node_modules/@brinc/ui/dist/brinc.css" />
+    <script type="module" src="/node_modules/@brinc/ui/dist/brinc.js"></script>
+
+    <style>
+      /* Page layout only — every component below is the package's own markup. */
+      .home-section {
+        padding-block: var(--spacing-5xl);
+      }
+      .home-section__head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        max-width: 60rem;
+        margin-bottom: var(--spacing-3xl);
+      }
+      .home-eyebrow {
+        color: var(--color-brand-blue);
+      }
+      .home-lede {
+        color: var(--color-body-secondary-lifted);
+      }
+      .home-accent {
+        color: var(--color-brand-blue);
+      }
+
+      /* 1 — Hero */
+      .home-hero {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: calc(100dvh - var(--brinc-nav-header-height) - var(--brinc-top-banner-height, 0px));
+        overflow: hidden;
+        background-color: var(--color-page-0-dark);
+        color: var(--color-body-primary-dark);
+      }
+      .home-hero__media,
+      .home-hero__veil {
+        position: absolute;
+        inset: 0;
+      }
+      .home-hero__media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-hero__veil {
+        background: linear-gradient(to top, var(--color-page-0-dark) 0%, transparent 60%);
+      }
+      .home-hero__body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-2xl);
+        padding-block: var(--spacing-5xl);
+      }
+      .home-hero__title {
+        max-width: 14ch;
+      }
+
+      /* 2 — Stats */
+      .home-stats__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+      }
+
+      /* 3 — Benefits, over the site's own photograph */
+      .home-benefits {
+        position: relative;
+        overflow: hidden;
+        color: var(--color-body-primary-dark);
+      }
+      .home-benefits__bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .home-benefits__bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-benefits {
+        isolation: isolate;
+      }
+      .home-benefits__list {
+        display: grid;
+        gap: var(--spacing-lg);
+        max-width: 52rem;
+      }
+
+      /* 4 — Products */
+      .home-products__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+      }
+      .home-products__grid .brinc-product-card__media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-products__foot {
+        margin-top: var(--spacing-3xl);
+      }
+
+      /* 5 — CTA */
+      .home-cta {
+        padding-bottom: var(--spacing-5xl);
+      }
+
+      @media (min-width: 768px) {
+        .home-stats__grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .home-products__grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1024px) {
+        .home-products__grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="brinc-page">
+      <!--include:header-->
+
+      <div class="brinc-page__content">
+        <!-- 1 — Hero -->
+        <section class="home-hero" id="top">
+          <div class="home-hero__media" aria-hidden="true">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              poster="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-cover.webp"
+            >
+              <source
+                src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-av1.mp4"
+                type="video/mp4; codecs=av01.0.05M.08"
+              />
+              <source
+                src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-hevc.mp4"
+                type="video/mp4"
+              />
+            </video>
+          </div>
+          <div class="home-hero__veil" aria-hidden="true"></div>
+          <div class="home-hero__body container">
+            <p class="typo-caption home-eyebrow">Technology in the service of public safety</p>
+            <h1 class="typo-display home-hero__title">
+              Every Second <span class="home-accent">Counts</span>
+            </h1>
+            <p class="typo-body-16 home-lede">
+              BRINC offers a connected ecosystem of tools designed to save lives.
+            </p>
+            <div class="brinc-cta-button-group">
+              <a href="#contact" target="_self" class="brinc-cta-button">Request a Demo</a
+              ><a href="#top" class="brinc-cta-button-video"
+                >Watch Now<!--svg:play|brinc-cta-button-video__icon--></a
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 — Stats -->
+        <section class="home-section home-stats" id="impact" data-brinc-reveal>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ airborne support /</p>
+              <h2 class="typo-h2">Airborne Support for Public Safety Operations</h2>
+              <p class="typo-body-16 home-lede">Experience lifesaving benefits with BRINC technology.</p>
+            </div>
+            <div class="home-stats__grid">
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__affix">&lt;</span><span class="brinc-stat-card__value">70</span
+                  ><span class="brinc-stat-card__affix">sec</span>
+                </p>
+                <p class="brinc-stat-card__text">Average 911 Response drone arrival time</p>
+              </div>
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__value">1</span
+                  ><span class="brinc-stat-card__affix">in 3</span>
+                </p>
+                <p class="brinc-stat-card__text">Calls cleared solely with drones</p>
+              </div>
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__value">54</span><span class="brinc-stat-card__affix">%</span>
+                </p>
+                <p class="brinc-stat-card__text">Quicker human response times</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 — Benefits -->
+        <section class="home-section home-benefits" id="benefits" data-brinc-reveal>
+          <div class="home-benefits__bg" aria-hidden="true">
+            <img
+              src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-redesign/benefits/benefits-bg-desktop-1920w.webp"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ outcomes /</p>
+              <h2 class="typo-h2">Faster Response. More Information. <span class="home-accent">Better Outcomes.</span></h2>
+            </div>
+            <div class="home-benefits__list">
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><!--svg:drone-as-first-responder--></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Increase Officer Safety</h3>
+                  <p class="brinc-feature-card__text">
+                    Get eyes and ears in dangerous situations without risking lives and before officers arrive.
+                  </p>
+                </div>
+              </div>
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><!--svg:loudspeaker--></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Reduce Use of Force</h3>
+                  <p class="brinc-feature-card__text">
+                    Create distance and slow down the speed of operations with technology.
+                  </p>
+                </div>
+              </div>
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><!--svg:payload-capacity--></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Deliver Life Saving Payloads</h3>
+                  <p class="brinc-feature-card__text">
+                    Make Narcan, AEDs, EpiPens, cell phones and other equipment available anywhere in seconds.
+                  </p>
+                </div>
+                <a href="#products" target="_self" class="brinc-feature-card__action"
+                  >Explore<!--svg:arrow-right-small|brinc-feature-card__action-arrow--></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 — Products -->
+        <section class="home-section home-products" id="products" data-brinc-reveal>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ end-to-end public safety drone operations /</p>
+              <h2 class="typo-h2">One Partner, Every Mission</h2>
+              <p class="typo-body-16 home-lede">
+                Hardware, software and services fully supported by one partner, built exclusively for public
+                safety right here in the USA.
+              </p>
+            </div>
+            <div class="home-products__grid">
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/guardian-bg2.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Guardian</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Respond to 911 calls 24/7/365</p>
+                    <p class="brinc-product-card__text">
+                      62 minutes of flight, 60 mph top speed and unlimited range over integrated satellite. Covers 200
+                      square miles.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/responder-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Responder</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Situational awareness on demand</p>
+                    <p class="brinc-product-card__text">
+                      42 minutes of flight, two-way comms with a loudspeaker and a 20-minute charge from 10 to 90%.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/lemur-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Lemur 2</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Enter dangerous places</p>
+                    <p class="brinc-product-card__text">
+                      4K day, night vision and thermal, a glass breaker attachment and real-time floor plans mid-flight.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/ball-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">BRINC Ball</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">De-escalate from a distance</p>
+                    <p class="brinc-product-card__text">
+                      A throw phone heard from up to 100 feet away, with 20 hours of talk time. Shock and tamper
+                      resistant.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/liveops-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">LiveOps</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">One web app for the whole program</p>
+                    <p class="brinc-product-card__text">
+                      Teleoperations, livestreaming, two-way comms, evidence management and API integrations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/station-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Guardian Station</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Always ready on the roof</p>
+                    <p class="brinc-product-card__text">
+                      Robotic battery and payload swapping keep Guardian in the air around the clock.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="home-products__foot">
+              <a href="#contact" target="_self" class="brinc-text-button"
+                >Customize your fleet<!--svg:chevron-right-fill|brinc-text-button__glyph--></a
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- 5 — CTA (CtaBanner, corner variant) -->
+        <div class="container home-cta" id="contact" data-brinc-reveal>
+          <section class="brinc-cta brinc-cta--corner">
+            <div class="brinc-cta__image" aria-hidden="true">
+              <img src="https://brincdrones.com/wp-content/uploads/2026/03/Rectangle-230.webp" alt="" loading="lazy" />
+            </div>
+            <div class="brinc-cta__body">
+              <h2 class="brinc-cta__title">
+                <span style="color: var(--color-brand-blue)">Starting or Scaling</span> a Drone Program?
+              </h2>
+              <div class="brinc-cta__action">
+                <a href="mailto:sales@brincdrones.com" target="_self" class="brinc-cta-button brinc-cta-button--arrow"
+                  >Contact Us<!--svg:arrow-right-small|brinc-cta-button__arrow--></a
+                >
+              </div>
+            </div>
+            <div class="brinc-cta__corner">
+              <div class="brinc-cta__marks">
+                <span class="brinc-cta__logo"><!--svg:brinc-logo--></span
+                ><span class="brinc-cta__badges"
+                  ><!--svg:ndaa-compliant|brinc-cta__badge brinc-cta__badge--ndaa--><!--svg:made-in-usa|brinc-cta__badge brinc-cta__badge--usa--></span
+                >
+              </div>
+              <a class="brinc-cta__link" href="#benefits">See how BRINC can help<!--svg:arrow-right--></a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!--include:footer-->
+    </main>
+  </body>
+</html>

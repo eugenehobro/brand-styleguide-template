@@ -6,6 +6,24 @@
       "runtimeExecutable": "powershell.exe",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".claude/static-server.ps1"],
       "port": 4599
+    },
+    {
+      "name": "tools-static-server",
+      "runtimeExecutable": "powershell.exe",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".claude/static-server.ps1", "-Root", ".claude/../Tools", "-Port", "4600"],
+      "port": 4600
+    },
+    {
+      "name": "project-root-server",
+      "runtimeExecutable": "powershell.exe",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".claude/static-server.ps1", "-Root", ".claude/..", "-Port", "4601"],
+      "port": 4601
+    },
+    {
+      "name": "brinc-ui-showcase",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/@brinc/ui/bin/init.js", "showcase", "--port", "5199", "--no-open"],
+      "port": 5199
     }
   ]
 }

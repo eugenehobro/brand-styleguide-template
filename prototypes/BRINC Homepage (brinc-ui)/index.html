@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BRINC — Technology in the Service of Public Safety</title>
+
+    <!-- @brinc/ui: one stylesheet, one script. Served from the project root so
+         brinc.css keeps its fonts/ and assets/ neighbours. -->
+    <link rel="stylesheet" href="/node_modules/@brinc/ui/dist/brinc.css" />
+    <script type="module" src="/node_modules/@brinc/ui/dist/brinc.js"></script>
+
+    <style>
+      /* Page layout only — every component below is the package's own markup. */
+      .home-section {
+        padding-block: var(--spacing-5xl);
+      }
+      .home-section__head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        max-width: 60rem;
+        margin-bottom: var(--spacing-3xl);
+      }
+      .home-eyebrow {
+        color: var(--color-brand-blue);
+      }
+      .home-lede {
+        color: var(--color-body-secondary-lifted);
+      }
+      .home-accent {
+        color: var(--color-brand-blue);
+      }
+
+      /* 1 — Hero */
+      .home-hero {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: calc(100dvh - var(--brinc-nav-header-height) - var(--brinc-top-banner-height, 0px));
+        overflow: hidden;
+        background-color: var(--color-page-0-dark);
+        color: var(--color-body-primary-dark);
+      }
+      .home-hero__media,
+      .home-hero__veil {
+        position: absolute;
+        inset: 0;
+      }
+      .home-hero__media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-hero__veil {
+        background: linear-gradient(to top, var(--color-page-0-dark) 0%, transparent 60%);
+      }
+      .home-hero__body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-2xl);
+        padding-block: var(--spacing-5xl);
+      }
+      .home-hero__title {
+        max-width: 14ch;
+      }
+
+      /* 2 — Stats */
+      .home-stats__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+      }
+
+      /* 3 — Benefits, over the site's own photograph */
+      .home-benefits {
+        position: relative;
+        overflow: hidden;
+        color: var(--color-body-primary-dark);
+      }
+      .home-benefits__bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .home-benefits__bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-benefits {
+        isolation: isolate;
+      }
+      .home-benefits__list {
+        display: grid;
+        gap: var(--spacing-lg);
+        max-width: 52rem;
+      }
+
+      /* 4 — Products */
+      .home-products__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+      }
+      .home-products__grid .brinc-product-card__media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .home-products__foot {
+        margin-top: var(--spacing-3xl);
+      }
+
+      /* 5 — CTA */
+      .home-cta {
+        padding-bottom: var(--spacing-5xl);
+      }
+
+      @media (min-width: 768px) {
+        .home-stats__grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .home-products__grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1024px) {
+        .home-products__grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="brinc-page">
+      <!-- TopBanner — structure from dist/snippets/TopBanner.html (with a call to action),
+     message from the brincdrones.com notice strip -->
+<div class="brinc-top-banner">
+  <div class="brinc-top-banner__inner brinc-container">
+    <p class="brinc-top-banner__text">Catch our <strong>product updates</strong> shown at IACP</p>
+    <a href="#top" target="_self" class="brinc-top-banner__link"
+      >Watch Now<svg class="brinc-top-banner__glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect x="0.5" y="0.5" width="21" height="21" rx="4.5" stroke="currentColor" />
+  <path d="M10.8889 14L14 11L10.8889 8M14 11H7" stroke="currentColor" />
+</svg></a
+    >
+  </div>
+</div>
+
+<!-- NavHeader — structure from dist/snippets/NavHeader.html and the component's own
+     Panel / Intro / Column / Media / Entry markup (dist/NavHeader.js). Menu, copy and
+     pictures mirror the live brincdrones.com header. -->
+<header class="brinc-nav">
+  <div class="brinc-nav__surface">
+    <div class="brinc-nav__plate" aria-hidden="true"></div>
+    <div class="brinc-nav__bar brinc-container">
+      <a href="/" class="brinc-nav__logo" aria-label="BRINC — home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111.204 25.5384" fill="currentColor" width="4.3544em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M4.10811 0.0668655C4.6068 0.0668655 4.85519 0.317166 4.85519 0.813946V6.89186H17.588C19.1051 6.89186 20.3834 7.02369 21.4247 7.28355C22.466 7.54531 23.2972 7.95038 23.9201 8.50639C24.543 9.06049 24.9901 9.77509 25.2614 10.6445C25.5327 11.5157 25.6703 12.5628 25.6703 13.7856V18.6751C25.6703 19.8979 25.5346 20.945 25.2614 21.8163C24.9901 22.6876 24.543 23.4021 23.9201 23.9543C23.2972 24.5084 22.4641 24.9116 21.4247 25.16C20.3834 25.4103 19.1032 25.5345 17.588 25.5345H8.08235C6.54234 25.5345 5.25835 25.4103 4.22849 25.16C3.19862 24.9116 2.37321 24.5084 1.75032 23.9543C1.12743 23.4002 0.680332 22.6876 0.409014 21.8163C0.137696 20.945 0.000125701 19.8979 0.000125701 18.6751V0.815857C0.000125701 0.317166 0.25998 0.0687762 0.779688 0.0687762H4.10811V0.0668655ZM4.85519 10.9674V17.7236C4.85519 18.4477 4.9106 19.0477 5.02525 19.5234C5.13798 19.9992 5.33669 20.3775 5.61947 20.6603C5.90225 20.9431 6.28057 21.1475 6.75633 21.2717C7.2321 21.3959 7.83014 21.459 8.55621 21.459H17.1142C17.8613 21.459 18.4727 21.3978 18.9485 21.2717C19.4242 21.1475 19.8025 20.9431 20.0853 20.6603C20.3681 20.3775 20.5668 19.9992 20.6795 19.5234C20.7923 19.0477 20.8496 18.4496 20.8496 17.7236V14.7028C20.8496 14.0015 20.7923 13.4073 20.6795 12.9201C20.5649 12.4329 20.3681 12.0488 20.0853 11.766C19.8025 11.4833 19.4242 11.2788 18.9485 11.1546C18.4727 11.0304 17.8613 10.9674 17.1142 10.9674H4.85519Z" />
+  <path d="M47.162 6.89433C47.5709 6.89433 47.7734 7.09877 47.7734 7.50575V10.3584C47.7734 10.7673 47.569 10.9698 47.162 10.9698H38.1301C37.406 10.9698 36.806 11.0329 36.3303 11.1571C35.8545 11.2813 35.4762 11.4857 35.1934 11.7685C34.9106 12.0513 34.7119 12.4353 34.5992 12.9226C34.4845 13.4098 34.4291 14.004 34.4291 14.7052V24.7899C34.4291 25.2886 34.1788 25.537 33.682 25.537H30.3555C29.8339 25.537 29.576 25.2886 29.576 24.7899V13.7862C29.576 12.5634 29.7116 11.5163 29.9849 10.645C30.2562 9.77374 30.7033 9.06105 31.3262 8.50695C31.949 7.95285 32.7745 7.54587 33.8043 7.28411C34.8342 7.02426 36.1182 6.89242 37.6582 6.89242H47.162V6.89433Z" />
+  <path d="M54.5953 0C55.094 0 55.3424 0.250301 55.3424 0.747081V3.97233C55.3424 4.49395 55.0921 4.75189 54.5953 4.75189H51.2688C50.7472 4.75189 50.4873 4.49204 50.4873 3.97233V0.747081C50.4873 0.24839 50.7472 0 51.2688 0H54.5953ZM54.5953 6.89378C55.094 6.89378 55.3424 7.15554 55.3424 7.67334V24.7874C55.3424 25.2861 55.0921 25.5345 54.5953 25.5345H51.2688C50.7701 25.5345 50.5217 25.2861 50.5217 24.7874V7.67334C50.5217 7.15172 50.7701 6.89378 51.2688 6.89378H54.5953Z" />
+  <path d="M77.3893 6.89433C78.9063 6.89433 80.1846 7.02617 81.2259 7.28602C82.2673 7.54779 83.0984 7.95285 83.7213 8.50886C84.3442 9.06296 84.7913 9.77756 85.0626 10.6469C85.3339 11.5182 85.4696 12.5653 85.4696 13.7881V24.7899C85.4696 25.2886 85.2193 25.537 84.7225 25.537H81.396C80.8973 25.537 80.6489 25.2886 80.6489 24.7899V14.9403C80.6489 14.239 80.603 13.6448 80.5132 13.1576C80.4215 12.6704 80.2457 12.2863 79.9859 12.0035C79.7241 11.7207 79.3687 11.5163 78.9159 11.3921C78.4631 11.2679 77.8746 11.2049 77.1504 11.2049H68.1186C67.3944 11.2049 66.7945 11.2679 66.3187 11.3921C65.8429 11.5163 65.4646 11.7207 65.1818 12.0035C64.8991 12.2863 64.7003 12.6704 64.5876 13.1576C64.473 13.6448 64.4176 14.239 64.4176 14.9403V24.788C64.4176 25.2867 64.1673 25.535 63.6705 25.535H60.344C59.8223 25.535 59.5625 25.2867 59.5625 24.788V13.7862C59.5625 12.5634 59.6982 11.5163 59.9714 10.645C60.2427 9.77374 60.6898 9.06105 61.3127 8.50695C61.9356 7.95285 62.761 7.54587 63.7909 7.28411C64.8207 7.02426 66.1047 6.89242 67.6447 6.89242H77.3893V6.89433Z" />
+  <path d="M110.593 6.89384C111.001 6.89384 111.204 7.09828 111.204 7.50526V10.3579C111.204 10.7668 111 10.9693 110.593 10.9693H97.4164C96.6694 10.9693 96.0579 11.0324 95.5822 11.1566C95.1064 11.2808 94.7338 11.4852 94.4625 11.768C94.1912 12.0508 93.9982 12.4348 93.8855 12.9221C93.7708 13.4093 93.7154 14.0035 93.7154 14.7047V17.7275C93.7154 18.4516 93.7708 19.0516 93.8855 19.5273C93.9982 20.0031 94.1912 20.3814 94.4625 20.6642C94.7338 20.947 95.1083 21.1514 95.5822 21.2756C96.0579 21.3998 96.6694 21.4629 97.4164 21.4629H110.591C110.998 21.4629 111.202 21.6673 111.202 22.0743V24.927C111.202 25.3358 110.998 25.5384 110.591 25.5384H96.9407C95.4006 25.5384 94.1167 25.4142 93.0868 25.1639C92.0569 24.9155 91.2315 24.5123 90.6086 23.9582C89.9857 23.4041 89.5386 22.6914 89.2673 21.8202C88.996 20.9489 88.8604 19.9018 88.8604 18.679V13.7838C88.8604 12.5609 88.996 11.5139 89.2673 10.6426C89.5386 9.77134 89.9857 9.05865 90.6086 8.50455C91.2315 7.95045 92.0569 7.54347 93.0868 7.28171C94.1167 7.02185 95.4006 6.89001 96.9407 6.89001L110.593 6.89384Z" />
+</svg></a>
+      <div class="brinc-nav__drawer">
+        <nav class="brinc-nav__menu" aria-label="Main">
+          <ul class="brinc-nav__menu-list">
+            <!-- Products — columns, with the Safeguard promo -->
+            <li class="brinc-nav__menu-item">
+              <button type="button" class="brinc-nav__trigger" data-nav-trigger="0" aria-expanded="false" aria-controls="home-nav-panel-0">
+                Products<svg class="brinc-nav__trigger-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M2.5 6L5 8L7.5 6M5 8V2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+              </button>
+              <div id="home-nav-panel-0" class="brinc-nav__panel brinc-nav__panel--columns">
+                <div class="brinc-nav__panel-inner brinc-container">
+                  <div class="brinc-nav__intro">
+                    <div class="brinc-nav__intro-copy">
+                      <p class="brinc-nav__eyebrow">/ products /</p>
+                      <p class="brinc-nav__intro-text">
+                        A connected ecosystem of hardware, software, and services, built exclusively for public safety
+                        right here in the USA.
+                      </p>
+                      <a href="https://brincdrones.com/contact/" target="_self" class="brinc-secondary-cta brinc-secondary-cta--type3 brinc-nav__intro-cta"
+                        >Request a Demo<svg class="brinc-secondary-cta__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                      >
+                    </div>
+                    <div class="brinc-nav__promo">
+                      <p class="brinc-nav__eyebrow">/ Safeguard program /</p>
+                      <div class="brinc-nav__promo-image" aria-hidden="true">
+                        <img src="https://brincdrones.com/wp-content/uploads/2026/03/Rectangle-230.webp" alt="" loading="lazy" />
+                      </div>
+                      <p class="brinc-nav__promo-text">
+                        Always get the latest BRINC technology, plus <strong>unlimited repair &amp; replacements</strong>
+                      </p>
+                      <a href="https://brincdrones.com/safeguard/" class="brinc-nav__promo-link"
+                        >Learn about Safeguard<svg class="brinc-nav__promo-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                      >
+                    </div>
+                  </div>
+                  <div class="brinc-nav__columns">
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ outdoor operations /</p>
+                      <div class="brinc-nav__media" aria-hidden="true">
+                        <div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/guardian-default.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/guardian-bg2.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/station-bg.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/responder-bg.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/responder-station-bg.webp" alt="" loading="lazy" /></div>
+                      </div>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/guardian/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Guardian<span class="brinc-nav__tag">new</span></span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/guardian-station/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Guardian Station<span class="brinc-nav__tag">new</span></span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/responder/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Responder</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/responder-station/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Responder Station</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ indoor operations /</p>
+                      <div class="brinc-nav__media" aria-hidden="true">
+                        <div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/lemur-default.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/lemur-bg.webp" alt="" loading="lazy" /></div>
+                        <div class="brinc-nav__media-layer"><img src="https://brincdrones.com/wp-content/uploads/2026/03/ball-bg.webp" alt="" loading="lazy" /></div>
+                      </div>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/lemur-2/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Lemur 2</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/brinc-ball/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Ball</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ software /</p>
+                      <div class="brinc-nav__media" aria-hidden="true">
+                        <div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/liveops-bg.webp" alt="" loading="lazy" /></div>
+                      </div>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/liveops/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">LiveOps</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Solutions — cards -->
+            <li class="brinc-nav__menu-item">
+              <button type="button" class="brinc-nav__trigger" data-nav-trigger="1" aria-expanded="false" aria-controls="home-nav-panel-1">
+                Solutions<svg class="brinc-nav__trigger-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M2.5 6L5 8L7.5 6M5 8V2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+              </button>
+              <div id="home-nav-panel-1" class="brinc-nav__panel brinc-nav__panel--cards">
+                <div class="brinc-nav__panel-inner brinc-container">
+                  <div class="brinc-nav__intro">
+                    <div class="brinc-nav__intro-copy">
+                      <p class="brinc-nav__eyebrow">/ solutions /</p>
+                      <p class="brinc-nav__intro-text">
+                        Upgrade your agency with a new way to get eyes on-scene, de-escalate and respond to calls for
+                        service.
+                      </p>
+                      <a href="https://brincdrones.com/contact/" target="_self" class="brinc-secondary-cta brinc-secondary-cta--type3 brinc-nav__intro-cta"
+                        >Request a Demo<svg class="brinc-secondary-cta__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                      >
+                    </div>
+                  </div>
+                  <div class="brinc-nav__columns">
+                    <div class="brinc-nav__column">
+                      <div class="brinc-nav__media" aria-hidden="true"><div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/solutions-1.webp" alt="" loading="lazy" /></div></div>
+                      <ul class="brinc-nav__entries"><li><a href="https://brincdrones.com/case/law-enforcement/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Law Enforcement</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li></ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <div class="brinc-nav__media" aria-hidden="true"><div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/solutions-2.webp" alt="" loading="lazy" /></div></div>
+                      <ul class="brinc-nav__entries"><li><a href="https://brincdrones.com/drone-as-first-responder/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Drone as First Responder</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li></ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <div class="brinc-nav__media" aria-hidden="true"><div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/solutions-3.webp" alt="" loading="lazy" /></div></div>
+                      <ul class="brinc-nav__entries"><li><a href="https://brincdrones.com/case/search-rescue/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Search and Rescue</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li></ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <div class="brinc-nav__media" aria-hidden="true"><div class="brinc-nav__media-layer brinc-nav__media-layer--active"><img src="https://brincdrones.com/wp-content/uploads/2026/03/solutions-4.webp" alt="" loading="lazy" /></div></div>
+                      <ul class="brinc-nav__entries"><li><a href="https://brincdrones.com/case/fire/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Firefighting</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Resources — a plain list -->
+            <li class="brinc-nav__menu-item">
+              <button type="button" class="brinc-nav__trigger" data-nav-trigger="2" aria-expanded="false" aria-controls="home-nav-panel-2">
+                Resources<svg class="brinc-nav__trigger-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M2.5 6L5 8L7.5 6M5 8V2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+              </button>
+              <div id="home-nav-panel-2" class="brinc-nav__panel brinc-nav__panel--columns">
+                <div class="brinc-nav__panel-inner brinc-container">
+                  <div class="brinc-nav__intro">
+                    <div class="brinc-nav__intro-copy">
+                      <p class="brinc-nav__eyebrow">/ resources /</p>
+                      <p class="brinc-nav__intro-text">Guides, funding and news to start or scale your drone program.</p>
+                      <a href="https://brincdrones.com/contact/" target="_self" class="brinc-secondary-cta brinc-secondary-cta--type3 brinc-nav__intro-cta"
+                        >Request a Demo<svg class="brinc-secondary-cta__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                      >
+                    </div>
+                  </div>
+                  <div class="brinc-nav__columns">
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ resources /</p>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/all-news/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">The Archive</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/grant-assistance-program/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Grant Assistance Program</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/brinc-beyond/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">BRINC Beyond</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/drone-as-first-responder/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">DFR Playbook</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/customize-your-drone-fleet/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Customize Your Drone Fleet</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Company — a plain list -->
+            <li class="brinc-nav__menu-item">
+              <button type="button" class="brinc-nav__trigger" data-nav-trigger="3" aria-expanded="false" aria-controls="home-nav-panel-3">
+                Company<svg class="brinc-nav__trigger-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M2.5 6L5 8L7.5 6M5 8V2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+              </button>
+              <div id="home-nav-panel-3" class="brinc-nav__panel brinc-nav__panel--columns">
+                <div class="brinc-nav__panel-inner brinc-container">
+                  <div class="brinc-nav__intro">
+                    <div class="brinc-nav__intro-copy">
+                      <p class="brinc-nav__eyebrow">/ company /</p>
+                      <p class="brinc-nav__intro-text">Explore how our founding and values inform the products we build.</p>
+                      <a href="https://brincdrones.com/contact/" target="_self" class="brinc-secondary-cta brinc-secondary-cta--type3 brinc-nav__intro-cta"
+                        >Request a Demo<svg class="brinc-secondary-cta__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                      >
+                    </div>
+                  </div>
+                  <div class="brinc-nav__columns">
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ company /</p>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/about/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">About Us</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/work-at-brinc/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Careers</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/blake-resnick/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">About our Founder</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/values-n-ethics/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Values and Ethics</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                    <div class="brinc-nav__column">
+                      <p class="brinc-nav__eyebrow">/ news /</p>
+                      <ul class="brinc-nav__entries">
+                        <li><a href="https://brincdrones.com/global-rescue-network/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Global Rescue Network</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/all-news/?category=company-news" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Announcements</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                        <li><a href="https://brincdrones.com/press-coverage/" class="brinc-nav__entry"><span class="brinc-nav__entry-row"><span class="brinc-nav__entry-label">Press</span><svg class="brinc-nav__entry-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </nav>
+        <div class="brinc-nav__actions">
+          <a href="https://app.brinc.com" class="brinc-nav__action brinc-nav__action--white">Login</a
+          ><a href="https://brincdrones.com/contact/" class="brinc-nav__action brinc-nav__action--blue">Contact Us</a>
+        </div>
+      </div>
+      <button type="button" class="brinc-nav__burger" aria-expanded="false" aria-label="Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 30" fill="none" width="1.5333em" height="1em" aria-hidden="true" focusable="false">
+  <path
+  d="M45.5 19.5V5.5C45.5 2.73858 43.2614 0.5 40.5 0.5H5.5C2.73858 0.5 0.500001 2.73858 0.500001 5.5V19.5"
+  stroke="currentColor"
+  stroke-opacity="0.6"
+  />
+  <path
+  d="M0.5 10.5V24.5C0.5 27.2614 2.73858 29.5 5.5 29.5L40.5 29.5C43.2614 29.5 45.5 27.2614 45.5 24.5V10.5"
+  stroke="currentColor"
+  stroke-opacity="0.6"
+  />
+  <circle cx="17" cy="15" r="1.01" fill="currentColor" />
+  <circle cx="23" cy="15" r="1.01" fill="currentColor" />
+  <circle cx="29" cy="15" r="1.01" fill="currentColor" />
+</svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+      <div class="brinc-page__content">
+        <!-- 1 — Hero -->
+        <section class="home-hero" id="top">
+          <div class="home-hero__media" aria-hidden="true">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              poster="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-cover.webp"
+            >
+              <source
+                src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-av1.mp4"
+                type="video/mp4; codecs=av01.0.05M.08"
+              />
+              <source
+                src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-new/homepage-video-hevc.mp4"
+                type="video/mp4"
+              />
+            </video>
+          </div>
+          <div class="home-hero__veil" aria-hidden="true"></div>
+          <div class="home-hero__body container">
+            <p class="typo-caption home-eyebrow">Technology in the service of public safety</p>
+            <h1 class="typo-display home-hero__title">
+              Every Second <span class="home-accent">Counts</span>
+            </h1>
+            <p class="typo-body-16 home-lede">
+              BRINC offers a connected ecosystem of tools designed to save lives.
+            </p>
+            <div class="brinc-cta-button-group">
+              <a href="#contact" target="_self" class="brinc-cta-button">Request a Demo</a
+              ><a href="#top" class="brinc-cta-button-video"
+                >Watch Now<svg class="brinc-cta-button-video__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 24" fill="none" width="0.5417em" height="1em" aria-hidden="true" focusable="false">
+  <g id="IconPlay-Frame 1000012108">
+  <path id="IconPlay-Polygon 24" d="M12.1929 12.4982C12.5648 12.7294 12.5648 13.2706 12.1929 13.5018L4.15292 18.5008C3.7593 18.7455 3.25 18.4625 3.25 17.999L3.25 8.00104C3.25 7.53754 3.7593 7.25449 4.15292 7.49922L12.1929 12.4982Z" fill="currentColor"/>
+  </g>
+</svg></a
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 — Stats -->
+        <section class="home-section home-stats" id="impact" data-brinc-reveal>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ airborne support /</p>
+              <h2 class="typo-h2">Airborne Support for Public Safety Operations</h2>
+              <p class="typo-body-16 home-lede">Experience lifesaving benefits with BRINC technology.</p>
+            </div>
+            <div class="home-stats__grid">
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__affix">&lt;</span><span class="brinc-stat-card__value">70</span
+                  ><span class="brinc-stat-card__affix">sec</span>
+                </p>
+                <p class="brinc-stat-card__text">Average 911 Response drone arrival time</p>
+              </div>
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__value">1</span
+                  ><span class="brinc-stat-card__affix">in 3</span>
+                </p>
+                <p class="brinc-stat-card__text">Calls cleared solely with drones</p>
+              </div>
+              <div class="brinc-stat-card">
+                <p class="brinc-stat-card__figure">
+                  <span class="brinc-stat-card__value">54</span><span class="brinc-stat-card__affix">%</span>
+                </p>
+                <p class="brinc-stat-card__text">Quicker human response times</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 — Benefits -->
+        <section class="home-section home-benefits" id="benefits" data-brinc-reveal>
+          <div class="home-benefits__bg" aria-hidden="true">
+            <img
+              src="https://brincdrones.com/wp-content/themes/bdrones/assets/images/homepage-redesign/benefits/benefits-bg-desktop-1920w.webp"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ outcomes /</p>
+              <h2 class="typo-h2">Faster Response. More Information. <span class="home-accent">Better Outcomes.</span></h2>
+            </div>
+            <div class="home-benefits__list">
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M29.5799 20.8439L29.1595 20.4235C28.8858 20.1499 28.4454 20.1499 28.1784 20.4235L26.7969 21.805C25.8026 22.7993 24.1942 22.7993 23.2064 21.805L21.825 20.4235C21.5514 20.1499 21.1109 20.1499 20.8439 20.4235L20.4235 20.8439C20.1499 21.1176 20.1499 21.558 20.4235 21.825L21.805 23.2065C22.7993 24.2008 22.7993 25.8092 21.805 26.7969L20.4235 28.1784C20.1499 28.452 20.1499 28.8925 20.4235 29.1595L20.8439 29.5799C21.1176 29.8535 21.558 29.8535 21.825 29.5799L23.2064 28.1984C24.2008 27.2041 25.8092 27.2041 26.7969 28.1984L28.1784 29.5799C28.452 29.8535 28.8925 29.8535 29.1595 29.5799L29.5799 29.1595C29.8535 28.8858 29.8535 28.4454 29.5799 28.1784L28.1984 26.7969C27.2041 25.8026 27.2041 24.1942 28.1984 23.2065L29.5799 21.825C29.8535 21.5514 29.8535 21.1109 29.5799 20.8439Z" fill="currentColor"/>
+  <path d="M39.6766 45.1664C39.6216 45.1664 39.5616 45.1614 39.5066 45.1464L25.0066 41.7314L10.5066 45.1464C10.1016 45.2414 9.69657 44.9914 9.60657 44.5864C9.51157 44.1814 9.76157 43.7814 10.1666 43.6864L25.0116 40.1914L39.8566 43.6864C40.2616 43.7814 40.5116 44.1864 40.4166 44.5864C40.3366 44.9314 40.0266 45.1664 39.6866 45.1664H39.6766Z" fill="currentColor"/>
+  <path d="M41.4484 41.3708C41.1084 41.3708 40.7684 41.3308 40.4234 41.2508L25.6534 37.7708C25.2284 37.6708 24.7784 37.6708 24.3584 37.7708L9.5884 41.2508C7.8734 41.6558 6.1584 41.0258 5.1134 39.6058C4.0684 38.1858 3.9734 36.3608 4.8684 34.8408L21.2734 6.97082C22.0584 5.63582 23.4534 4.83582 25.0034 4.83582C26.5534 4.83582 27.9484 5.63082 28.7334 6.97082L45.1434 34.8458C46.0384 36.3658 45.9434 38.1908 44.8984 39.6108C44.0634 40.7458 42.7984 41.3758 41.4434 41.3758L41.4484 41.3708ZM25.0034 36.2008C25.3384 36.2008 25.6684 36.2408 25.9934 36.3158L40.7634 39.7958C42.1034 40.1108 43.1534 39.4458 43.6884 38.7208C44.2234 37.9958 44.5484 36.7958 43.8484 35.6058L27.4434 7.73082C26.9284 6.85582 26.0184 6.33582 25.0034 6.33582C23.9884 6.33582 23.0784 6.85582 22.5684 7.73082L6.1534 35.6058C5.4534 36.7908 5.7784 37.9908 6.3134 38.7208C6.8484 39.4508 7.9034 40.1108 9.2384 39.7958L24.0084 36.3158C24.3334 36.2408 24.6684 36.2008 24.9984 36.2008H25.0034Z" fill="currentColor"/>
+</svg></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Increase Officer Safety</h3>
+                  <p class="brinc-feature-card__text">
+                    Get eyes and ears in dangerous situations without risking lives and before officers arrive.
+                  </p>
+                </div>
+              </div>
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <g clip-path="url(#IconLoudspeaker-clip0_87_321)">
+  <path d="M32.6863 13.5346C32.2113 13.2046 31.6063 13.1346 31.0413 13.3496L22.7062 16.8696L12.2562 16.8146C10.9913 16.8146 9.81125 17.2946 8.91625 18.1846C8.02125 19.0746 7.53125 20.2546 7.53125 21.5146V24.6696C7.53125 27.1696 9.50625 29.2246 11.9763 29.3546L10.1962 39.3796C10.0912 39.9746 10.2513 40.5796 10.6413 41.0446C11.0312 41.5096 11.6012 41.7746 12.2012 41.7746H18.1012C19.0912 41.7746 19.9362 41.0696 20.1062 40.0946L22.0012 29.4196H23.0562L31.0362 32.7946L31.0612 32.8046C31.2612 32.8796 31.4762 32.9196 31.6862 32.9196C32.0362 32.9196 32.3862 32.8146 32.6812 32.6096C33.1562 32.2796 33.4412 31.7446 33.4412 31.1646V14.9796C33.4412 14.4046 33.1562 13.8646 32.6812 13.5346H32.6863ZM9.03125 24.6696V21.5146C9.03125 20.6596 9.36625 19.8496 9.97125 19.2496C10.5763 18.6496 11.3763 18.3196 12.2263 18.3196H12.2412L22.2362 18.3696V27.9196L12.2062 27.8696C10.4512 27.8596 9.02625 26.4246 9.02625 24.6696H9.03125ZM18.6312 39.8296C18.5862 40.0846 18.3612 40.2746 18.1012 40.2746H12.2012C11.9812 40.2746 11.8512 40.1546 11.7912 40.0846C11.7312 40.0146 11.6363 39.8596 11.6712 39.6446L13.4412 29.6996H20.4312L18.6312 39.8346V39.8296ZM31.9412 31.1646C31.9412 31.2796 31.8713 31.3446 31.8312 31.3746C31.7912 31.4046 31.7112 31.4446 31.6062 31.4046L23.7463 28.0846V18.0596L31.6012 14.7396C31.7062 14.6996 31.7962 14.7396 31.8362 14.7696C31.8762 14.7996 31.9462 14.8646 31.9462 14.9796V31.1646H31.9412Z" fill="currentColor"/>
+  <path d="M40.6572 23.5299C40.9172 20.4549 39.5123 17.4549 36.9923 15.6999C36.6523 15.4649 36.1872 15.5449 35.9472 15.8849C35.7122 16.2249 35.7923 16.6899 36.1323 16.9299C38.2173 18.3799 39.3772 20.8649 39.1572 23.4049C38.9522 25.8199 37.5672 27.9449 35.4472 29.0949C35.0822 29.2899 34.9472 29.7449 35.1472 30.1099C35.2822 30.3599 35.5422 30.5049 35.8072 30.5049C35.9272 30.5049 36.0522 30.4749 36.1622 30.4149C38.7272 29.0249 40.4072 26.4499 40.6572 23.5299Z" fill="currentColor"/>
+  <path d="M39.0259 13.755C38.7009 13.5 38.2259 13.56 37.9759 13.885C37.7209 14.21 37.7809 14.685 38.1059 14.935C40.7859 17.015 42.2159 20.27 41.9309 23.635C41.6709 26.725 40.0159 29.47 37.3959 31.16C37.0459 31.385 36.9459 31.85 37.1709 32.195C37.3159 32.42 37.5559 32.54 37.8009 32.54C37.9409 32.54 38.0809 32.5 38.2059 32.42C41.2209 30.475 43.1209 27.32 43.4259 23.76C43.7509 19.885 42.1059 16.145 39.0259 13.75V13.755Z" fill="currentColor"/>
+  </g>
+  <defs>
+  <clipPath id="IconLoudspeaker-clip0_87_321">
+  <rect width="50" height="50" fill="white"/>
+  </clipPath>
+  </defs>
+</svg></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Reduce Use of Force</h3>
+                  <p class="brinc-feature-card__text">
+                    Create distance and slow down the speed of operations with technology.
+                  </p>
+                </div>
+              </div>
+              <div class="brinc-feature-card brinc-feature-card--dark brinc-feature-card--row">
+                <span class="brinc-feature-card__plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <g clip-path="url(#IconPayloadCapacity-clip0_87_643)">
+  <path d="M13.92 48.5H7.75C4.305 48.5 1.5 45.695 1.5 42.25V36.08C1.5 35.665 1.165 35.33 0.75 35.33C0.335 35.33 0 35.665 0 36.08V42.25C0 46.525 3.475 50 7.75 50H13.92C14.335 50 14.67 49.665 14.67 49.25C14.67 48.835 14.335 48.5 13.92 48.5Z" fill="currentColor"/>
+  <path d="M49.2481 35.3301C48.8331 35.3301 48.4981 35.6651 48.4981 36.0801V42.2501C48.4981 45.6951 45.6931 48.5001 42.2481 48.5001H36.0781C35.6631 48.5001 35.3281 48.8351 35.3281 49.2501C35.3281 49.6651 35.6631 50.0001 36.0781 50.0001H42.2481C46.5231 50.0001 49.9981 46.5251 49.9981 42.2501V36.0801C49.9981 35.6651 49.6631 35.3301 49.2481 35.3301Z" fill="currentColor"/>
+  <path d="M0.75 14.67C1.165 14.67 1.5 14.335 1.5 13.92V7.75C1.5 4.305 4.305 1.5 7.75 1.5H13.92C14.335 1.5 14.67 1.165 14.67 0.75C14.67 0.335 14.335 0 13.92 0H7.75C3.475 0 0 3.475 0 7.75V13.92C0 14.335 0.335 14.67 0.75 14.67Z" fill="currentColor"/>
+  <path d="M42.2481 0H36.0781C35.6631 0 35.3281 0.335 35.3281 0.75C35.3281 1.165 35.6631 1.5 36.0781 1.5H42.2481C45.6931 1.5 48.4981 4.305 48.4981 7.75V13.92C48.4981 14.335 48.8331 14.67 49.2481 14.67C49.6631 14.67 49.9981 14.335 49.9981 13.92V7.75C49.9981 3.475 46.5231 0 42.2481 0Z" fill="currentColor"/>
+  <path d="M24.7381 16.61C24.8181 16.64 24.9081 16.66 24.9981 16.66C25.0181 16.66 25.0331 16.66 25.0531 16.66C25.2081 16.65 25.3631 16.645 25.5181 16.645C25.9331 16.645 26.2681 16.31 26.2681 15.895C26.2681 15.48 25.9331 15.145 25.5181 15.145C25.3281 15.145 25.1331 15.15 24.9431 15.165C24.8731 15.17 24.8031 15.19 24.7381 15.21C24.6381 15.17 24.5331 15.155 24.4181 15.165C20.2331 15.46 16.9531 18.98 16.9531 23.18C16.9531 23.595 17.2881 23.93 17.7031 23.93C18.1181 23.93 18.4531 23.595 18.4531 23.18C18.4531 19.765 21.1181 16.9 24.5231 16.66C24.5981 16.655 24.6631 16.635 24.7281 16.61H24.7381Z" fill="currentColor"/>
+  <path d="M29.9364 28.66C30.1264 28.66 30.3214 28.585 30.4664 28.44C30.7614 28.145 30.7614 27.67 30.4664 27.38L25.7364 22.65C25.4414 22.355 24.9664 22.355 24.6764 22.65C24.3864 22.945 24.3814 23.42 24.6764 23.71L29.4064 28.44C29.5514 28.585 29.7464 28.66 29.9364 28.66Z" fill="currentColor"/>
+  <path d="M27.0733 36.0248V34.6298C32.5033 33.6498 36.6383 28.8898 36.6383 23.1798C36.6383 17.0148 31.8183 11.9548 25.7483 11.5698V9.94982C26.5233 9.64982 27.0733 8.89982 27.0733 8.01982V5.94482H22.9283V8.01982C22.9283 8.89982 23.4783 9.64482 24.2533 9.94982V11.5698C18.1833 11.9598 13.3633 17.0148 13.3633 23.1798C13.3633 28.8898 17.4983 33.6498 22.9283 34.6298V36.0248C22.9283 36.9098 23.4833 37.6598 24.2633 37.9548C24.2533 37.9998 24.2483 38.0498 24.2483 38.0948V39.7948C24.2483 39.8548 24.2583 39.9098 24.2683 39.9698C24.2733 40.3798 24.6083 40.7098 25.0183 40.7098C26.0083 40.7098 26.8133 41.5148 26.8133 42.5048C26.8133 43.4948 26.0083 44.2998 25.0183 44.2998C24.0283 44.2998 23.2233 43.4948 23.2233 42.5048C23.2233 42.0898 22.8883 41.7548 22.4733 41.7548C22.0583 41.7548 21.7233 42.0898 21.7233 42.5048C21.7233 44.3248 23.2033 45.7998 25.0183 45.7998C26.8333 45.7998 28.3133 44.3198 28.3133 42.5048C28.3133 40.9398 27.2133 39.6248 25.7433 39.2898V38.0948C25.7433 38.0448 25.7383 37.9998 25.7283 37.9548C26.5083 37.6598 27.0633 36.9098 27.0633 36.0248H27.0733ZM14.8583 23.1798C14.8583 17.5898 19.4083 13.0398 24.9983 13.0398C30.5883 13.0398 35.1383 17.5898 35.1383 23.1798C35.1383 28.7698 30.5883 33.3198 24.9983 33.3198C19.4083 33.3198 14.8583 28.7698 14.8583 23.1798Z" fill="currentColor"/>
+  </g>
+  <defs>
+  <clipPath id="IconPayloadCapacity-clip0_87_643">
+  <rect width="50" height="50" fill="white"/>
+  </clipPath>
+  </defs>
+</svg></span>
+                <div class="brinc-feature-card__body">
+                  <h3 class="brinc-feature-card__title">Deliver Life Saving Payloads</h3>
+                  <p class="brinc-feature-card__text">
+                    Make Narcan, AEDs, EpiPens, cell phones and other equipment available anywhere in seconds.
+                  </p>
+                </div>
+                <a href="#products" target="_self" class="brinc-feature-card__action"
+                  >Explore<svg class="brinc-feature-card__action-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 — Products -->
+        <section class="home-section home-products" id="products" data-brinc-reveal>
+          <div class="container">
+            <div class="home-section__head">
+              <p class="typo-caption home-eyebrow">/ end-to-end public safety drone operations /</p>
+              <h2 class="typo-h2">One Partner, Every Mission</h2>
+              <p class="typo-body-16 home-lede">
+                Hardware, software and services fully supported by one partner, built exclusively for public
+                safety right here in the USA.
+              </p>
+            </div>
+            <div class="home-products__grid">
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/guardian-bg2.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Guardian</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Respond to 911 calls 24/7/365</p>
+                    <p class="brinc-product-card__text">
+                      62 minutes of flight, 60 mph top speed and unlimited range over integrated satellite. Covers 200
+                      square miles.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/responder-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Responder</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Situational awareness on demand</p>
+                    <p class="brinc-product-card__text">
+                      42 minutes of flight, two-way comms with a loudspeaker and a 20-minute charge from 10 to 90%.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/lemur-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Lemur 2</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Enter dangerous places</p>
+                    <p class="brinc-product-card__text">
+                      4K day, night vision and thermal, a glass breaker attachment and real-time floor plans mid-flight.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/ball-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">BRINC Ball</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">De-escalate from a distance</p>
+                    <p class="brinc-product-card__text">
+                      A throw phone heard from up to 100 feet away, with 20 hours of talk time. Shock and tamper
+                      resistant.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/liveops-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">LiveOps</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">One web app for the whole program</p>
+                    <p class="brinc-product-card__text">
+                      Teleoperations, livestreaming, two-way comms, evidence management and API integrations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="brinc-product-card" tabindex="0">
+                <div class="brinc-product-card__media" aria-hidden="true">
+                  <img src="https://brincdrones.com/wp-content/uploads/2026/03/station-bg.webp" alt="" loading="lazy" />
+                </div>
+                <div class="brinc-product-card__panel">
+                  <p class="brinc-product-card__title">Guardian Station</p>
+                  <div class="brinc-product-card__reveal">
+                    <p class="brinc-product-card__headline">Always ready on the roof</p>
+                    <p class="brinc-product-card__text">
+                      Robotic battery and payload swapping keep Guardian in the air around the clock.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="home-products__foot">
+              <a href="#contact" target="_self" class="brinc-text-button"
+                >Customize your fleet<svg class="brinc-text-button__glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <g id="IconChevronRightFill-Arrow">
+  <g id="IconChevronRightFill-Rectangle 40957">
+  </g>
+  <path id="IconChevronRightFill-Vector" d="M2.66811 1.0987C2.38703 1.35167 2.38617 1.79214 2.66626 2.0462L5.06351 4.22072C5.52384 4.63827 5.52384 5.36173 5.06351 5.77928L2.66626 7.9538C2.38617 8.20786 2.38703 8.64833 2.66811 8.9013C2.91093 9.11984 3.27954 9.11984 3.52237 8.9013L6.98822 5.78203C7.4526 5.36409 7.4526 4.63591 6.98821 4.21796L3.52236 1.0987C3.27954 0.880161 2.91093 0.880162 2.66811 1.0987Z" fill="currentColor"/>
+  </g>
+</svg></a
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- 5 — CTA (CtaBanner, corner variant) -->
+        <div class="container home-cta" id="contact" data-brinc-reveal>
+          <section class="brinc-cta brinc-cta--corner">
+            <div class="brinc-cta__image" aria-hidden="true">
+              <img src="https://brincdrones.com/wp-content/uploads/2026/03/Rectangle-230.webp" alt="" loading="lazy" />
+            </div>
+            <div class="brinc-cta__body">
+              <h2 class="brinc-cta__title">
+                <span style="color: var(--color-brand-blue)">Starting or Scaling</span> a Drone Program?
+              </h2>
+              <div class="brinc-cta__action">
+                <a href="mailto:sales@brincdrones.com" target="_self" class="brinc-cta-button brinc-cta-button--arrow"
+                  >Contact Us<svg class="brinc-cta-button__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M0.75 3.75H6.75M3.75 6.75L6.75 3.75L3.75 0.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a
+                >
+              </div>
+            </div>
+            <div class="brinc-cta__corner">
+              <div class="brinc-cta__marks">
+                <span class="brinc-cta__logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111.204 25.5384" fill="currentColor" width="4.3544em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M4.10811 0.0668655C4.6068 0.0668655 4.85519 0.317166 4.85519 0.813946V6.89186H17.588C19.1051 6.89186 20.3834 7.02369 21.4247 7.28355C22.466 7.54531 23.2972 7.95038 23.9201 8.50639C24.543 9.06049 24.9901 9.77509 25.2614 10.6445C25.5327 11.5157 25.6703 12.5628 25.6703 13.7856V18.6751C25.6703 19.8979 25.5346 20.945 25.2614 21.8163C24.9901 22.6876 24.543 23.4021 23.9201 23.9543C23.2972 24.5084 22.4641 24.9116 21.4247 25.16C20.3834 25.4103 19.1032 25.5345 17.588 25.5345H8.08235C6.54234 25.5345 5.25835 25.4103 4.22849 25.16C3.19862 24.9116 2.37321 24.5084 1.75032 23.9543C1.12743 23.4002 0.680332 22.6876 0.409014 21.8163C0.137696 20.945 0.000125701 19.8979 0.000125701 18.6751V0.815857C0.000125701 0.317166 0.25998 0.0687762 0.779688 0.0687762H4.10811V0.0668655ZM4.85519 10.9674V17.7236C4.85519 18.4477 4.9106 19.0477 5.02525 19.5234C5.13798 19.9992 5.33669 20.3775 5.61947 20.6603C5.90225 20.9431 6.28057 21.1475 6.75633 21.2717C7.2321 21.3959 7.83014 21.459 8.55621 21.459H17.1142C17.8613 21.459 18.4727 21.3978 18.9485 21.2717C19.4242 21.1475 19.8025 20.9431 20.0853 20.6603C20.3681 20.3775 20.5668 19.9992 20.6795 19.5234C20.7923 19.0477 20.8496 18.4496 20.8496 17.7236V14.7028C20.8496 14.0015 20.7923 13.4073 20.6795 12.9201C20.5649 12.4329 20.3681 12.0488 20.0853 11.766C19.8025 11.4833 19.4242 11.2788 18.9485 11.1546C18.4727 11.0304 17.8613 10.9674 17.1142 10.9674H4.85519Z" />
+  <path d="M47.162 6.89433C47.5709 6.89433 47.7734 7.09877 47.7734 7.50575V10.3584C47.7734 10.7673 47.569 10.9698 47.162 10.9698H38.1301C37.406 10.9698 36.806 11.0329 36.3303 11.1571C35.8545 11.2813 35.4762 11.4857 35.1934 11.7685C34.9106 12.0513 34.7119 12.4353 34.5992 12.9226C34.4845 13.4098 34.4291 14.004 34.4291 14.7052V24.7899C34.4291 25.2886 34.1788 25.537 33.682 25.537H30.3555C29.8339 25.537 29.576 25.2886 29.576 24.7899V13.7862C29.576 12.5634 29.7116 11.5163 29.9849 10.645C30.2562 9.77374 30.7033 9.06105 31.3262 8.50695C31.949 7.95285 32.7745 7.54587 33.8043 7.28411C34.8342 7.02426 36.1182 6.89242 37.6582 6.89242H47.162V6.89433Z" />
+  <path d="M54.5953 0C55.094 0 55.3424 0.250301 55.3424 0.747081V3.97233C55.3424 4.49395 55.0921 4.75189 54.5953 4.75189H51.2688C50.7472 4.75189 50.4873 4.49204 50.4873 3.97233V0.747081C50.4873 0.24839 50.7472 0 51.2688 0H54.5953ZM54.5953 6.89378C55.094 6.89378 55.3424 7.15554 55.3424 7.67334V24.7874C55.3424 25.2861 55.0921 25.5345 54.5953 25.5345H51.2688C50.7701 25.5345 50.5217 25.2861 50.5217 24.7874V7.67334C50.5217 7.15172 50.7701 6.89378 51.2688 6.89378H54.5953Z" />
+  <path d="M77.3893 6.89433C78.9063 6.89433 80.1846 7.02617 81.2259 7.28602C82.2673 7.54779 83.0984 7.95285 83.7213 8.50886C84.3442 9.06296 84.7913 9.77756 85.0626 10.6469C85.3339 11.5182 85.4696 12.5653 85.4696 13.7881V24.7899C85.4696 25.2886 85.2193 25.537 84.7225 25.537H81.396C80.8973 25.537 80.6489 25.2886 80.6489 24.7899V14.9403C80.6489 14.239 80.603 13.6448 80.5132 13.1576C80.4215 12.6704 80.2457 12.2863 79.9859 12.0035C79.7241 11.7207 79.3687 11.5163 78.9159 11.3921C78.4631 11.2679 77.8746 11.2049 77.1504 11.2049H68.1186C67.3944 11.2049 66.7945 11.2679 66.3187 11.3921C65.8429 11.5163 65.4646 11.7207 65.1818 12.0035C64.8991 12.2863 64.7003 12.6704 64.5876 13.1576C64.473 13.6448 64.4176 14.239 64.4176 14.9403V24.788C64.4176 25.2867 64.1673 25.535 63.6705 25.535H60.344C59.8223 25.535 59.5625 25.2867 59.5625 24.788V13.7862C59.5625 12.5634 59.6982 11.5163 59.9714 10.645C60.2427 9.77374 60.6898 9.06105 61.3127 8.50695C61.9356 7.95285 62.761 7.54587 63.7909 7.28411C64.8207 7.02426 66.1047 6.89242 67.6447 6.89242H77.3893V6.89433Z" />
+  <path d="M110.593 6.89384C111.001 6.89384 111.204 7.09828 111.204 7.50526V10.3579C111.204 10.7668 111 10.9693 110.593 10.9693H97.4164C96.6694 10.9693 96.0579 11.0324 95.5822 11.1566C95.1064 11.2808 94.7338 11.4852 94.4625 11.768C94.1912 12.0508 93.9982 12.4348 93.8855 12.9221C93.7708 13.4093 93.7154 14.0035 93.7154 14.7047V17.7275C93.7154 18.4516 93.7708 19.0516 93.8855 19.5273C93.9982 20.0031 94.1912 20.3814 94.4625 20.6642C94.7338 20.947 95.1083 21.1514 95.5822 21.2756C96.0579 21.3998 96.6694 21.4629 97.4164 21.4629H110.591C110.998 21.4629 111.202 21.6673 111.202 22.0743V24.927C111.202 25.3358 110.998 25.5384 110.591 25.5384H96.9407C95.4006 25.5384 94.1167 25.4142 93.0868 25.1639C92.0569 24.9155 91.2315 24.5123 90.6086 23.9582C89.9857 23.4041 89.5386 22.6914 89.2673 21.8202C88.996 20.9489 88.8604 19.9018 88.8604 18.679V13.7838C88.8604 12.5609 88.996 11.5139 89.2673 10.6426C89.5386 9.77134 89.9857 9.05865 90.6086 8.50455C91.2315 7.95045 92.0569 7.54347 93.0868 7.28171C94.1167 7.02185 95.4006 6.89001 96.9407 6.89001L110.593 6.89384Z" />
+</svg></span
+                ><span class="brinc-cta__badges"
+                  ><svg class="brinc-cta__badge brinc-cta__badge--ndaa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39.1122 30.2259" fill="none" width="1.294em" height="1em" aria-hidden="true" focusable="false">
+  <g id="IconNdaaCompliant-logo">
+  <g id="IconNdaaCompliant-NDAA">
+  <path id="IconNdaaCompliant-Vector" d="M29.2305 10.7607L32.6115 0.000104632H35.7312L39.1122 10.7607H36.9606L33.9485 1.27046H34.3481L31.382 10.7607H29.2305ZM31.2591 8.51894V6.62089H37.0989V8.51894H31.2591Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_2" d="M19.1953 10.7607L22.5763 0.000104632H25.696L29.077 10.7607H26.9255L23.9133 1.27046H24.3129L21.3469 10.7607H19.1953ZM21.2239 8.51894V6.62089H27.0638V8.51894H21.2239Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_3" d="M10.2695 10.7607V0.000104632H13.8503C13.9374 0.000104632 14.1167 0.00259557 14.3882 0.00757758C14.6597 0.012559 14.921 0.0299951 15.172 0.059886C16.0633 0.164503 16.8189 0.465901 17.4388 0.964078C18.0586 1.46226 18.5299 2.09494 18.8526 2.86214C19.1754 3.62933 19.3367 4.46876 19.3367 5.38042C19.3367 6.29209 19.1754 7.13152 18.8526 7.89871C18.5299 8.66591 18.0586 9.29859 17.4388 9.79677C16.8189 10.2949 16.0633 10.5963 15.172 10.701C14.921 10.7309 14.6597 10.7483 14.3882 10.7533C14.1167 10.7583 13.9374 10.7607 13.8503 10.7607H10.2695ZM12.3903 8.84774H13.8503C13.9886 8.84774 14.1756 8.84525 14.4112 8.84027C14.6469 8.8303 14.8595 8.80789 15.049 8.77301C15.5306 8.67836 15.9224 8.45916 16.2247 8.11542C16.532 7.77168 16.7574 7.35819 16.9009 6.87496C17.0494 6.39172 17.1237 5.89355 17.1237 5.38042C17.1237 4.84239 17.0469 4.33176 16.8932 3.84853C16.7446 3.36529 16.5167 2.95679 16.2093 2.62301C15.902 2.28923 15.5152 2.07751 15.049 1.98783C14.8595 1.94798 14.6469 1.92556 14.4112 1.92058C14.1756 1.9156 13.9886 1.91311 13.8503 1.91311H12.3903V8.84774Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_4" d="M0 10.7607V0.000104632H2.1208L6.93103 7.17386V0.000104632H9.05183V10.7607H6.93103L2.1208 3.58698V10.7607H0Z" fill="currentColor"/>
+  </g>
+  <g id="IconNdaaCompliant-Compliant">
+  <path id="IconNdaaCompliant-Vector_5" d="M38.0883 28.295C37.7931 28.3486 37.5035 28.3714 37.2194 28.3634C36.938 28.358 36.6856 28.3084 36.4622 28.2145C36.2388 28.1179 36.0691 27.9663 35.9533 27.7598C35.8512 27.572 35.7974 27.3802 35.7919 27.1844C35.7864 26.9886 35.7836 26.7673 35.7836 26.5205V22.7422H36.7766V26.4641C36.7766 26.6385 36.778 26.7914 36.7808 26.9229C36.7863 27.0543 36.8153 27.1616 36.8677 27.2448C36.967 27.4057 37.1256 27.4956 37.3435 27.5143C37.5614 27.5331 37.8097 27.5224 38.0883 27.4822V28.295ZM34.9727 24.7098V23.9493H38.0883V24.7098H34.9727Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_6" d="M33.8023 28.2949V26.2024C33.8023 26.0656 33.7927 25.914 33.7734 25.7477C33.7541 25.5814 33.7086 25.4217 33.6368 25.2688C33.5679 25.1132 33.463 24.9858 33.3224 24.8865C33.1844 24.7873 32.9968 24.7377 32.7596 24.7377C32.6327 24.7377 32.5072 24.7578 32.3831 24.798C32.2589 24.8383 32.1458 24.908 32.0438 25.0073C31.9445 25.1038 31.8645 25.238 31.8038 25.4097C31.7431 25.5787 31.7128 25.796 31.7128 26.0615L31.121 25.8161C31.121 25.4459 31.1941 25.1105 31.3403 24.8101C31.4893 24.5096 31.7072 24.2709 31.9941 24.0938C32.281 23.9141 32.6341 23.8242 33.0534 23.8242C33.3844 23.8242 33.6575 23.8779 33.8727 23.9852C34.0879 24.0925 34.2589 24.2293 34.3858 24.3956C34.5127 24.5619 34.6065 24.739 34.6671 24.9268C34.7278 25.1146 34.7665 25.293 34.783 25.462C34.8023 25.6283 34.812 25.7638 34.812 25.8684V28.2949H33.8023ZM30.7031 28.2949V23.949H31.5928V25.297H31.7128V28.2949H30.7031Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_7" d="M27.6073 28.4155C27.2845 28.4155 27.0114 28.3564 26.788 28.2384C26.5645 28.1177 26.3949 27.9581 26.279 27.7595C26.1659 27.561 26.1094 27.3424 26.1094 27.1036C26.1094 26.8944 26.1452 26.7066 26.217 26.5403C26.2887 26.3713 26.399 26.2264 26.548 26.1057C26.6969 25.9823 26.89 25.8817 27.1273 25.8039C27.3066 25.7476 27.5162 25.6966 27.7562 25.651C27.999 25.6054 28.261 25.5638 28.5424 25.5262C28.8265 25.486 29.1231 25.4431 29.432 25.3975L29.0762 25.5946C29.0789 25.2942 29.01 25.0729 28.8693 24.9307C28.7286 24.7885 28.4914 24.7174 28.1576 24.7174C27.9562 24.7174 27.7617 24.763 27.5742 24.8542C27.3866 24.9454 27.2555 25.1024 27.1811 25.325L26.2707 25.0474C26.3811 24.6799 26.5907 24.3848 26.8997 24.1621C27.2114 23.9395 27.6307 23.8281 28.1576 23.8281C28.5548 23.8281 28.9038 23.8912 29.2045 24.0173C29.5079 24.1433 29.7327 24.3499 29.8789 24.6369C29.9589 24.7899 30.0072 24.9468 30.0237 25.1077C30.0403 25.266 30.0486 25.4391 30.0486 25.6268V28.2947H29.1755V27.3531L29.3203 27.506C29.1189 27.8199 28.8831 28.0506 28.6128 28.1982C28.3452 28.343 28.01 28.4155 27.6073 28.4155ZM27.8059 27.6429C28.0321 27.6429 28.2252 27.604 28.3852 27.5262C28.5452 27.4484 28.6721 27.3531 28.7658 27.2405C28.8624 27.1278 28.9272 27.0218 28.9603 26.9226C29.0127 26.7992 29.0417 26.6583 29.0472 26.5C29.0555 26.3391 29.0596 26.209 29.0596 26.1097L29.3658 26.1982C29.0652 26.2439 28.8072 26.2841 28.5921 26.319C28.3769 26.3538 28.1921 26.3874 28.0376 26.4196C27.8831 26.4491 27.7466 26.4826 27.628 26.5202C27.5121 26.5604 27.4142 26.6073 27.3342 26.661C27.2542 26.7147 27.1921 26.7764 27.148 26.8461C27.1066 26.9159 27.0859 26.9977 27.0859 27.0916C27.0859 27.1989 27.1135 27.2941 27.1687 27.3773C27.2238 27.4577 27.3038 27.5221 27.4086 27.5704C27.5162 27.6187 27.6486 27.6429 27.8059 27.6429Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_8" d="M24.5273 23.2896V22.4004H25.5245V23.2896H24.5273ZM24.5273 28.2952V23.9495H25.5245V28.2952H24.5273Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_9" d="M22.6328 28.2938V22.3789H23.63V28.2938H22.6328Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_10" d="M20.0111 28.4152C19.5753 28.4152 19.2098 28.3146 18.9147 28.1134C18.6195 27.9122 18.3975 27.6386 18.2485 27.2926C18.0996 26.9438 18.0251 26.5535 18.0251 26.1217C18.0251 25.6844 18.0996 25.2928 18.2485 24.9467C18.3975 24.6007 18.6154 24.3284 18.9023 24.1299C19.1919 23.9287 19.5491 23.8281 19.9739 23.8281C20.3959 23.8281 20.7614 23.9287 21.0704 24.1299C21.3821 24.3284 21.6234 24.6007 21.7944 24.9467C21.9655 25.2901 22.051 25.6817 22.051 26.1217C22.051 26.5562 21.9668 26.9465 21.7986 27.2926C21.6303 27.6386 21.3931 27.9122 21.0869 28.1134C20.7807 28.3146 20.4221 28.4152 20.0111 28.4152ZM17.8555 30.2259V23.9488H18.7368V26.9988H18.8609V30.2259H17.8555ZM19.8581 27.5461C20.1173 27.5461 20.3311 27.483 20.4994 27.3569C20.6676 27.2309 20.7918 27.0605 20.8718 26.8459C20.9545 26.6286 20.9959 26.3872 20.9959 26.1217C20.9959 25.8588 20.9545 25.62 20.8718 25.4054C20.789 25.1881 20.6607 25.0165 20.487 24.8904C20.3132 24.7616 20.0925 24.6973 19.825 24.6973C19.5712 24.6973 19.3643 24.7576 19.2043 24.8783C19.0443 24.9964 18.9257 25.1627 18.8485 25.3773C18.774 25.5892 18.7368 25.8373 18.7368 26.1217C18.7368 26.4033 18.774 26.6515 18.8485 26.8661C18.9257 27.0807 19.0457 27.2483 19.2085 27.369C19.374 27.487 19.5905 27.5461 19.8581 27.5461Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_11" d="M16.2067 28.2941V25.6546C16.2067 25.3568 16.1309 25.1248 15.9792 24.9584C15.8275 24.7894 15.622 24.7049 15.3627 24.7049C15.2027 24.7049 15.0593 24.7412 14.9324 24.8136C14.8055 24.8833 14.7048 24.988 14.6303 25.1274C14.5558 25.2642 14.5186 25.4279 14.5186 25.6183L14.0759 25.3648C14.0731 25.0644 14.1421 24.8002 14.2828 24.5722C14.4262 24.3415 14.6193 24.1617 14.862 24.033C15.1048 23.9042 15.3751 23.8398 15.673 23.8398C16.1667 23.8398 16.5446 23.9847 16.8067 24.2744C17.0715 24.5614 17.2039 24.9397 17.2039 25.4091V28.2941H16.2067ZM10.832 28.2941V23.9485H11.7133V25.2964H11.8375V28.2941H10.832ZM13.5256 28.2941V25.6666C13.5256 25.3635 13.4497 25.1274 13.298 24.9584C13.1463 24.7894 12.9394 24.7049 12.6774 24.7049C12.4236 24.7049 12.2195 24.7894 12.065 24.9584C11.9133 25.1274 11.8375 25.3474 11.8375 25.6183L11.3906 25.3286C11.3906 25.047 11.4623 24.7935 11.6058 24.5681C11.7492 24.3428 11.9423 24.1658 12.185 24.037C12.4305 23.9056 12.705 23.8398 13.0084 23.8398C13.3422 23.8398 13.6208 23.9096 13.8442 24.0491C14.0704 24.1859 14.2386 24.3737 14.349 24.6124C14.4621 24.8485 14.5186 25.1154 14.5186 25.4131V28.2941H13.5256Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_12" d="M8.11263 28.4155C7.66575 28.4155 7.27541 28.3175 6.94163 28.1217C6.60785 27.9259 6.34854 27.6563 6.16372 27.3129C5.98166 26.9668 5.89062 26.5698 5.89062 26.1218C5.89062 25.6657 5.98442 25.266 6.172 24.9226C6.35958 24.5793 6.62026 24.311 6.95404 24.1179C7.28783 23.9247 7.67402 23.8281 8.11263 23.8281C8.56227 23.8281 8.95398 23.926 9.28777 24.1219C9.62155 24.3177 9.88085 24.5887 10.0657 24.9347C10.2505 25.2781 10.3429 25.6738 10.3429 26.1218C10.3429 26.5725 10.2491 26.9708 10.0615 27.3169C9.87672 27.6603 9.61741 27.9299 9.28363 28.1257C8.94985 28.3189 8.55951 28.4155 8.11263 28.4155ZM8.11263 27.506C8.50986 27.506 8.80502 27.3773 8.99812 27.1197C9.19122 26.8622 9.28777 26.5296 9.28777 26.1218C9.28777 25.7006 9.18984 25.3653 8.99398 25.1158C8.79813 24.8636 8.50434 24.7375 8.11263 24.7375C7.84505 24.7375 7.62437 24.7966 7.45058 24.9146C7.27955 25.03 7.15266 25.1923 7.0699 25.4015C6.98715 25.6081 6.94577 25.8482 6.94577 26.1218C6.94577 26.543 7.0437 26.8796 7.23955 27.1318C7.43817 27.3813 7.72919 27.506 8.11263 27.506Z" fill="currentColor"/>
+  <path id="IconNdaaCompliant-Vector_13" d="M2.95626 28.4145C2.36045 28.4145 1.85015 28.2884 1.42535 28.0363C1.00056 27.7815 0.673696 27.4274 0.44475 26.974C0.218563 26.5207 0.105469 25.9949 0.105469 25.3967C0.105469 24.7985 0.218563 24.2727 0.44475 23.8194C0.673696 23.3661 1.00056 23.0133 1.42535 22.7612C1.85015 22.5063 2.36045 22.3789 2.95626 22.3789C3.64309 22.3789 4.21546 22.5466 4.67335 22.8819C5.13124 23.2145 5.45259 23.6638 5.6374 24.2298L4.63197 24.4994C4.51612 24.1212 4.3189 23.8261 4.0403 23.6142C3.7617 23.3996 3.40036 23.2923 2.95626 23.2923C2.55629 23.2923 2.22253 23.3795 1.95496 23.5538C1.69016 23.7282 1.49018 23.9736 1.35502 24.2902C1.22261 24.604 1.15503 24.9729 1.15227 25.3967C1.15227 25.8205 1.21848 26.1907 1.35088 26.5073C1.48604 26.8211 1.6874 27.0652 1.95496 27.2396C2.22253 27.4139 2.55629 27.5011 2.95626 27.5011C3.40036 27.5011 3.7617 27.3938 4.0403 27.1792C4.3189 26.9646 4.51612 26.6696 4.63197 26.294L5.6374 26.5636C5.45259 27.1296 5.13124 27.5803 4.67335 27.9156C4.21546 28.2482 3.64309 28.4145 2.95626 28.4145Z" fill="currentColor"/>
+  </g>
+  <path id="IconNdaaCompliant-Rectangle 41108" d="M0.0273438 16.1934H39.0725V17.8686H0.0273438V16.1934Z" fill="currentColor"/>
+  </g>
+</svg><svg class="brinc-cta__badge brinc-cta__badge--usa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 61.5385 32" fill="none" width="1.9231em" height="1em" aria-hidden="true" focusable="false">
+  <g id="IconMadeInUsa-USA - logo">
+  <path id="IconMadeInUsa-Vector" d="M60.87 0.0195312H0.470703V31.3119H60.87V0.0195312Z" fill="currentColor" fill-opacity="0.11"/>
+  <g id="IconMadeInUsa-Vector_2">
+  </g>
+  <path id="IconMadeInUsa-Vector_3" fill-rule="evenodd" clip-rule="evenodd" d="M60.87 4.83288H0.470703V2.42578H60.87V4.83288ZM0.470703 7.24H60.87V9.64708H0.470703V7.24ZM60.87 14.4613H0.470703V12.0542H60.87V14.4613ZM0.470703 16.8685H60.87V19.2755H0.470703V16.8685ZM60.87 24.0897H0.470703V21.6826H60.87V24.0897ZM0.470703 26.4968H60.87V28.904H0.470703V26.4968Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_4" d="M24.6304 0.0195312H0.470703V16.8693H24.6304V0.0195312Z" fill="var(--brinc-icon-muted, color-mix(in srgb, currentColor 60%, transparent))"/>
+  <path id="IconMadeInUsa-Vector_5" d="M2.51229 0.740385L3.08721 2.48218L1.58203 1.40569H3.44254L1.93736 2.48218L2.51229 0.740385Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_6" d="M2.51229 4.11133L3.08721 5.85314L1.58203 4.77665H3.44254L1.93736 5.85314L2.51229 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_7" d="M2.51229 7.48047L3.08721 9.22226L1.58203 8.14566H3.44254L1.93736 9.22226L2.51229 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_8" d="M2.51229 10.8477L3.08721 12.5894L1.58203 11.5128H3.44254L1.93736 12.5894L2.51229 10.8477Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_9" d="M2.51229 14.2188L3.08721 15.9605L1.58203 14.8839H3.44254L1.93736 15.9605L2.51229 14.2188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_10" d="M4.51229 2.42578L5.08721 4.16759L3.58203 3.0911H5.44254L3.93736 4.16759L4.51229 2.42578Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_11" d="M4.51229 5.79492L5.08721 7.53667L3.58203 6.46023H5.44254L3.93736 7.53667L4.51229 5.79492Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_12" d="M4.51229 9.16586L5.08721 10.9077L3.58203 9.8312H5.44254L3.93736 10.9077L4.51229 9.16586Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_13" d="M4.51229 12.5352L5.08721 14.2769L3.58203 13.2005H5.44254L3.93736 14.2769L4.51229 12.5352Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_14" d="M6.50838 0.740234L7.08331 2.48203L5.57812 1.40554H7.43864L5.93345 2.48203L6.50838 0.740234Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_15" d="M6.50838 4.11133L7.08331 5.85314L5.57812 4.77665H7.43864L5.93345 5.85314L6.50838 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_16" d="M6.50838 7.48047L7.08331 9.22226L5.57812 8.14566H7.43864L5.93345 9.22226L6.50838 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_17" d="M6.50838 10.8516L7.08331 12.5934L5.57812 11.5167H7.43864L5.93345 12.5934L6.50838 10.8516Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_18" d="M6.50838 14.2207L7.08331 15.9625L5.57812 14.8859H7.43864L5.93345 15.9625L6.50838 14.2207Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_19" d="M8.53572 2.42578L9.11065 4.16758L7.60547 3.09109H9.46598L7.9608 4.16758L8.53572 2.42578Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_20" d="M8.53572 5.79492L9.11065 7.53679L7.60547 6.46023H9.46598L7.9608 7.53679L8.53572 5.79492Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_21" d="M8.53572 9.16602L9.11065 10.9078L7.60547 9.83135H9.46598L7.9608 10.9078L8.53572 9.16602Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_22" d="M8.53572 12.5352L9.11065 14.2769L7.60547 13.2005H9.46598L7.9608 14.2769L8.53572 12.5352Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_23" d="M10.5221 0.742188L11.097 2.48398L9.5918 1.40749H11.4523L9.94712 2.48398L10.5221 0.742188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_24" d="M10.5221 4.11133L11.097 5.85312L9.5918 4.77663H11.4523L9.94712 5.85312L10.5221 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_25" d="M10.5221 7.48047L11.097 9.22226L9.5918 8.1458H11.4523L9.94712 9.22226L10.5221 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_26" d="M10.5221 10.8516L11.097 12.5934L9.5918 11.5169H11.4523L9.94712 12.5934L10.5221 10.8516Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_27" d="M10.5219 14.2188L11.0968 15.9605L9.59165 14.8839H11.4522L9.94697 15.9605L10.5219 14.2188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_28" d="M12.5416 2.42578L13.1165 4.16758L11.6113 3.09109H13.4718L11.9667 4.16758L12.5416 2.42578Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_29" d="M12.5416 5.79492L13.1165 7.53679L11.6113 6.46023H13.4718L11.9667 7.53679L12.5416 5.79492Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_30" d="M12.5416 9.16602L13.1165 10.9078L11.6113 9.83135H13.4718L11.9667 10.9078L12.5416 9.16602Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_31" d="M12.5416 12.5352L13.1165 14.277L11.6113 13.2005H13.4718L11.9667 14.277L12.5416 12.5352Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_32" d="M14.5611 0.740234L15.136 2.48203L13.6309 1.40554H15.4914L13.9862 2.48203L14.5611 0.740234Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_33" d="M14.5611 4.11133L15.136 5.85314L13.6309 4.77665H15.4914L13.9862 5.85314L14.5611 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_34" d="M14.5611 7.48047L15.136 9.22226L13.6309 8.14566H15.4914L13.9862 9.22226L14.5611 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_35" d="M14.5611 10.8477L15.136 12.5894L13.6309 11.5128H15.4914L13.9862 12.5894L14.5611 10.8477Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_36" d="M14.5611 14.2188L15.136 15.9605L13.6309 14.8839H15.4914L13.9862 15.9605L14.5611 14.2188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_37" d="M16.571 2.42578L17.1459 4.16759L15.6406 3.0911H17.5012L15.9961 4.16759L16.571 2.42578Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_38" d="M16.571 5.79492L17.1459 7.53667L15.6406 6.46023H17.5012L15.9961 7.53667L16.571 5.79492Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_39" d="M16.571 9.16602L17.1459 10.9078L15.6406 9.83135H17.5012L15.9961 10.9078L16.571 9.16602Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_40" d="M16.571 12.5352L17.1459 14.2769L15.6406 13.2005H17.5012L15.9961 14.2769L16.571 12.5352Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_41" d="M18.5884 0.740234L19.1633 2.48203L17.6582 1.40554H19.5186L18.0135 2.48203L18.5884 0.740234Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_42" d="M18.5884 4.11133L19.1633 5.85314L17.6582 4.77665H19.5186L18.0135 5.85314L18.5884 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_43" d="M18.5884 7.48047L19.1633 9.22226L17.6582 8.14566H19.5186L18.0135 9.22226L18.5884 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_44" d="M18.5884 10.8477L19.1633 12.5894L17.6582 11.5128H19.5186L18.0135 12.5894L18.5884 10.8477Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_45" d="M18.5884 14.2188L19.1633 15.9605L17.6582 14.8839H19.5186L18.0135 15.9605L18.5884 14.2188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_46" d="M20.6079 2.42578L21.1829 4.16758L19.6777 3.09109H21.5383L20.033 4.16758L20.6079 2.42578Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_47" d="M20.6079 5.79492L21.1829 7.53679L19.6777 6.46023H21.5383L20.033 7.53679L20.6079 5.79492Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_48" d="M20.6079 9.16602L21.1829 10.9078L19.6777 9.83135H21.5383L20.033 10.9078L20.6079 9.16602Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_49" d="M20.6079 12.5352L21.1829 14.277L19.6777 13.2005H21.5383L20.033 14.277L20.6079 12.5352Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_50" d="M22.6179 0.742188L23.1928 2.48398L21.6875 1.40749H23.5481L22.0429 2.48398L22.6179 0.742188Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_51" d="M22.6179 4.11133L23.1928 5.85312L21.6875 4.77663H23.5481L22.0429 5.85312L22.6179 4.11133Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_52" d="M22.6179 7.48047L23.1928 9.22226L21.6875 8.1458H23.5481L22.0429 9.22226L22.6179 7.48047Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_53" d="M22.6179 10.8516L23.1928 12.5934L21.6875 11.5169H23.5481L22.0429 12.5934L22.6179 10.8516Z" fill="currentColor"/>
+  <path id="IconMadeInUsa-Vector_54" d="M22.6179 14.2188L23.1928 15.9605L21.6875 14.8841H23.5481L22.0429 15.9605L22.6179 14.2188Z" fill="currentColor"/>
+  </g>
+</svg></span
+                >
+              </div>
+              <a class="brinc-cta__link" href="#benefits">See how BRINC can help<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M4 12H20M20 12L13.5 5.5M20 12L13.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg></a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- SitemapFooter — structure from dist/snippets/SitemapFooter.html,
+     links, legal lines and socials from the live brincdrones.com footer -->
+<footer class="brinc-sitemap">
+  <div class="brinc-sitemap__inner">
+    <div class="brinc-sitemap__side">
+      <div class="brinc-sitemap__brand">
+        <a href="/" class="brinc-sitemap__logo" aria-label="BRINC — home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111.204 25.5384" fill="currentColor" width="4.3544em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M4.10811 0.0668655C4.6068 0.0668655 4.85519 0.317166 4.85519 0.813946V6.89186H17.588C19.1051 6.89186 20.3834 7.02369 21.4247 7.28355C22.466 7.54531 23.2972 7.95038 23.9201 8.50639C24.543 9.06049 24.9901 9.77509 25.2614 10.6445C25.5327 11.5157 25.6703 12.5628 25.6703 13.7856V18.6751C25.6703 19.8979 25.5346 20.945 25.2614 21.8163C24.9901 22.6876 24.543 23.4021 23.9201 23.9543C23.2972 24.5084 22.4641 24.9116 21.4247 25.16C20.3834 25.4103 19.1032 25.5345 17.588 25.5345H8.08235C6.54234 25.5345 5.25835 25.4103 4.22849 25.16C3.19862 24.9116 2.37321 24.5084 1.75032 23.9543C1.12743 23.4002 0.680332 22.6876 0.409014 21.8163C0.137696 20.945 0.000125701 19.8979 0.000125701 18.6751V0.815857C0.000125701 0.317166 0.25998 0.0687762 0.779688 0.0687762H4.10811V0.0668655ZM4.85519 10.9674V17.7236C4.85519 18.4477 4.9106 19.0477 5.02525 19.5234C5.13798 19.9992 5.33669 20.3775 5.61947 20.6603C5.90225 20.9431 6.28057 21.1475 6.75633 21.2717C7.2321 21.3959 7.83014 21.459 8.55621 21.459H17.1142C17.8613 21.459 18.4727 21.3978 18.9485 21.2717C19.4242 21.1475 19.8025 20.9431 20.0853 20.6603C20.3681 20.3775 20.5668 19.9992 20.6795 19.5234C20.7923 19.0477 20.8496 18.4496 20.8496 17.7236V14.7028C20.8496 14.0015 20.7923 13.4073 20.6795 12.9201C20.5649 12.4329 20.3681 12.0488 20.0853 11.766C19.8025 11.4833 19.4242 11.2788 18.9485 11.1546C18.4727 11.0304 17.8613 10.9674 17.1142 10.9674H4.85519Z" />
+  <path d="M47.162 6.89433C47.5709 6.89433 47.7734 7.09877 47.7734 7.50575V10.3584C47.7734 10.7673 47.569 10.9698 47.162 10.9698H38.1301C37.406 10.9698 36.806 11.0329 36.3303 11.1571C35.8545 11.2813 35.4762 11.4857 35.1934 11.7685C34.9106 12.0513 34.7119 12.4353 34.5992 12.9226C34.4845 13.4098 34.4291 14.004 34.4291 14.7052V24.7899C34.4291 25.2886 34.1788 25.537 33.682 25.537H30.3555C29.8339 25.537 29.576 25.2886 29.576 24.7899V13.7862C29.576 12.5634 29.7116 11.5163 29.9849 10.645C30.2562 9.77374 30.7033 9.06105 31.3262 8.50695C31.949 7.95285 32.7745 7.54587 33.8043 7.28411C34.8342 7.02426 36.1182 6.89242 37.6582 6.89242H47.162V6.89433Z" />
+  <path d="M54.5953 0C55.094 0 55.3424 0.250301 55.3424 0.747081V3.97233C55.3424 4.49395 55.0921 4.75189 54.5953 4.75189H51.2688C50.7472 4.75189 50.4873 4.49204 50.4873 3.97233V0.747081C50.4873 0.24839 50.7472 0 51.2688 0H54.5953ZM54.5953 6.89378C55.094 6.89378 55.3424 7.15554 55.3424 7.67334V24.7874C55.3424 25.2861 55.0921 25.5345 54.5953 25.5345H51.2688C50.7701 25.5345 50.5217 25.2861 50.5217 24.7874V7.67334C50.5217 7.15172 50.7701 6.89378 51.2688 6.89378H54.5953Z" />
+  <path d="M77.3893 6.89433C78.9063 6.89433 80.1846 7.02617 81.2259 7.28602C82.2673 7.54779 83.0984 7.95285 83.7213 8.50886C84.3442 9.06296 84.7913 9.77756 85.0626 10.6469C85.3339 11.5182 85.4696 12.5653 85.4696 13.7881V24.7899C85.4696 25.2886 85.2193 25.537 84.7225 25.537H81.396C80.8973 25.537 80.6489 25.2886 80.6489 24.7899V14.9403C80.6489 14.239 80.603 13.6448 80.5132 13.1576C80.4215 12.6704 80.2457 12.2863 79.9859 12.0035C79.7241 11.7207 79.3687 11.5163 78.9159 11.3921C78.4631 11.2679 77.8746 11.2049 77.1504 11.2049H68.1186C67.3944 11.2049 66.7945 11.2679 66.3187 11.3921C65.8429 11.5163 65.4646 11.7207 65.1818 12.0035C64.8991 12.2863 64.7003 12.6704 64.5876 13.1576C64.473 13.6448 64.4176 14.239 64.4176 14.9403V24.788C64.4176 25.2867 64.1673 25.535 63.6705 25.535H60.344C59.8223 25.535 59.5625 25.2867 59.5625 24.788V13.7862C59.5625 12.5634 59.6982 11.5163 59.9714 10.645C60.2427 9.77374 60.6898 9.06105 61.3127 8.50695C61.9356 7.95285 62.761 7.54587 63.7909 7.28411C64.8207 7.02426 66.1047 6.89242 67.6447 6.89242H77.3893V6.89433Z" />
+  <path d="M110.593 6.89384C111.001 6.89384 111.204 7.09828 111.204 7.50526V10.3579C111.204 10.7668 111 10.9693 110.593 10.9693H97.4164C96.6694 10.9693 96.0579 11.0324 95.5822 11.1566C95.1064 11.2808 94.7338 11.4852 94.4625 11.768C94.1912 12.0508 93.9982 12.4348 93.8855 12.9221C93.7708 13.4093 93.7154 14.0035 93.7154 14.7047V17.7275C93.7154 18.4516 93.7708 19.0516 93.8855 19.5273C93.9982 20.0031 94.1912 20.3814 94.4625 20.6642C94.7338 20.947 95.1083 21.1514 95.5822 21.2756C96.0579 21.3998 96.6694 21.4629 97.4164 21.4629H110.591C110.998 21.4629 111.202 21.6673 111.202 22.0743V24.927C111.202 25.3358 110.998 25.5384 110.591 25.5384H96.9407C95.4006 25.5384 94.1167 25.4142 93.0868 25.1639C92.0569 24.9155 91.2315 24.5123 90.6086 23.9582C89.9857 23.4041 89.5386 22.6914 89.2673 21.8202C88.996 20.9489 88.8604 19.9018 88.8604 18.679V13.7838C88.8604 12.5609 88.996 11.5139 89.2673 10.6426C89.5386 9.77134 89.9857 9.05865 90.6086 8.50455C91.2315 7.95045 92.0569 7.54347 93.0868 7.28171C94.1167 7.02185 95.4006 6.89001 96.9407 6.89001L110.593 6.89384Z" />
+</svg></a>
+        <p class="brinc-sitemap__pitch">To get the latest on BRINC news and updates, subscribe now</p>
+        <form class="brinc-sitemap__signup">
+          <label class="brinc-sitemap__signup-label" for="home-footer-email">Email address</label
+          ><input
+            id="home-footer-email"
+            class="brinc-sitemap__signup-field"
+            type="email"
+            autocomplete="email"
+            placeholder="Email address"
+            name="email"
+            value=""
+          /><button type="submit" class="brinc-sitemap__signup-send" aria-label="Subscribe">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <path d="M4 12H20M20 12L13.5 5.5M20 12L13.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+          </button>
+        </form>
+      </div>
+      <div class="brinc-sitemap__aside">
+        <div class="brinc-sitemap__image" aria-hidden="true">
+          <img src="https://brincdrones.com/wp-content/uploads/2024/06/footer.webp" alt="" loading="lazy" />
+        </div>
+        <p class="brinc-sitemap__legal">© 2026 — BRINC Drones Inc.<br />BRINC is not affiliated with Liveops, Inc.</p>
+      </div>
+    </div>
+    <div class="brinc-sitemap__main">
+      <nav class="brinc-sitemap__nav" aria-label="Footer">
+        <div class="brinc-sitemap__column">
+          <h2 class="brinc-sitemap__heading">Products</h2>
+          <div class="brinc-sitemap__group">
+            <span class="brinc-sitemap__tag">Hardware</span>
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/guardian/">Guardian<span class="brinc-sitemap__tag">new</span></a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/guardian-station/">Guardian Station<span class="brinc-sitemap__tag">new</span></a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/responder/">Responder</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/responder-station/">Responder Station</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/lemur-2/">Lemur 2</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/brinc-ball/">Ball</a></li>
+            </ul>
+          </div>
+          <div class="brinc-sitemap__group">
+            <span class="brinc-sitemap__tag">Software</span>
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/liveops/">LiveOps</a></li>
+            </ul>
+          </div>
+          <div class="brinc-sitemap__group">
+            <span class="brinc-sitemap__tag">Programs</span>
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/safeguard/">Safeguard</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="brinc-sitemap__column">
+          <h2 class="brinc-sitemap__heading">Solutions</h2>
+          <div class="brinc-sitemap__group">
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/case/law-enforcement/">Law Enforcement</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/drone-as-first-responder/">Drone as First Responder</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/case/search-rescue/">Search &amp; Rescue</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/case/fire/">Firefighting</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="brinc-sitemap__column">
+          <h2 class="brinc-sitemap__heading">Company</h2>
+          <div class="brinc-sitemap__group">
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/about/">About Us</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/work-at-brinc/">Careers</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/blake-resnick/">About Our Founder</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/values-n-ethics/">Values &amp; Ethics</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/global-rescue-network/">Global Rescue Network</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/all-news/?category=company-news">Announcements</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/press-coverage/">Press</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/contact/">Contact Us</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="brinc-sitemap__column">
+          <h2 class="brinc-sitemap__heading">Resources</h2>
+          <div class="brinc-sitemap__group">
+            <ul class="brinc-sitemap__links">
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/all-news/">The Archive</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/grant-assistance-program/">Grant Assistance</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/brinc-beyond/">BRINC Beyond</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/drone-as-first-responder/">DFR Playbook</a></li>
+              <li><a class="brinc-sitemap__link" href="https://brincdrones.com/customize-your-drone-fleet/">Customize Your Fleet</a></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <div class="brinc-sitemap__base">
+        <p class="brinc-sitemap__legal-links">
+          <a href="https://brincdrones.com/privacy-policy/">Privacy Policy</a> /
+          <a href="https://brincdrones.com/privacy-policy/">Terms and Conditions</a> /
+          <a href="https://brincdrones.com/privacy-policy/">Do Not Sell or Share My Personal Information</a>
+        </p>
+        <div class="brinc-sitemap__socials">
+          <a href="https://www.instagram.com/brincdrones/" class="brinc-social" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8.33333" fill="currentColor"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M12.5842 10.0202H27.4209C28.8302 10.0202 29.9832 11.1728 29.9832 12.5821V27.4188C29.9832 28.8281 28.8302 29.9812 27.4209 29.9812H12.5842C11.1748 29.9812 10.0223 28.8281 10.0223 27.4188V12.5821C10.0223 11.1728 11.1748 10.0202 12.5842 10.0202ZM24.5627 12.2376C24.0686 12.2376 23.6641 12.6421 23.6641 13.1362V15.2873C23.6641 15.7814 24.0685 16.1859 24.5627 16.1859H26.819C27.3132 16.1859 27.7177 15.7814 27.7177 15.2873V13.1362C27.7177 12.6421 27.3132 12.2376 26.819 12.2376H24.5627ZM27.7269 18.4612H25.9701C26.1362 19.0041 26.2259 19.5787 26.2259 20.1742C26.2259 23.4944 23.4482 26.1858 20.0213 26.1858C16.5949 26.1858 13.8171 23.4944 13.8171 20.1742C13.8171 19.5787 13.9068 19.0041 14.073 18.4612H12.2401V26.893C12.2401 27.3296 12.5968 27.6868 13.0335 27.6868H26.9335C27.3697 27.6868 27.7269 27.3296 27.7269 26.893L27.7269 18.4612ZM20.0213 16.0728C17.8074 16.0728 16.0125 17.8121 16.0125 19.9573C16.0125 22.1026 17.8074 23.8418 20.0213 23.8418C22.2357 23.8418 24.0305 22.1026 24.0305 19.9573C24.0305 17.8121 22.2357 16.0728 20.0213 16.0728Z" fill="var(--brinc-icon-knockout, var(--color-page-1))"/>
+</svg></a
+          ><a href="https://twitter.com/BrincDrones" class="brinc-social" target="_blank" rel="noopener noreferrer" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8.33333" fill="currentColor"/>
+  <path d="M24.7762 11.6674H27.3318L21.7207 18.7399L28.2762 28.334H23.1318L19.104 22.5038L14.4929 28.334H11.9373L17.8818 20.7694L11.604 11.6674H16.8762L20.5151 16.9933L24.7762 11.6674ZM23.8818 26.6735H25.2985L16.1318 13.2664H14.6096L23.8818 26.6735Z" fill="var(--brinc-icon-knockout, var(--color-page-1))"/>
+</svg></a
+          ><a href="https://www.facebook.com/brincdrones" class="brinc-social" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8.33333" fill="currentColor"/>
+  <path d="M24.9609 10.8382L22.2059 10.8348C19.5343 10.8348 17.8084 12.6048 17.8084 15.3473V17.4265H15.0443V21.189H17.8084L17.8051 29.1682H21.6726L21.6759 21.189H24.8476L24.8451 17.4273H21.6759V15.6632C21.6759 14.8148 21.8768 14.3857 22.9809 14.3857L24.9526 14.3848L24.9609 10.8382Z" fill="var(--brinc-icon-knockout, var(--color-page-1))"/>
+</svg></a
+          ><a href="https://www.linkedin.com/company/brincdrones/" class="brinc-social" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8.33333" fill="currentColor"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M15.4619 27.9506V17.2225H11.8965V27.9505L15.4619 27.9506ZM13.6796 15.7583C14.9225 15.7583 15.6967 14.9339 15.6967 13.9044C15.6732 12.8521 14.9225 12.0509 13.7029 12.0509C12.483 12.0509 11.6857 12.8521 11.6857 13.9044C11.6857 14.9339 12.4595 15.7584 13.6561 15.7584L13.6796 15.7583ZM17.4352 27.9506C17.4352 27.9506 17.482 18.2291 17.4352 17.2226H21.0011V18.7784H20.9775C21.4464 18.0463 22.2911 16.9707 24.2145 16.9707C26.561 16.9707 28.3198 18.504 28.3198 21.7992V27.9506H24.7544V22.2114C24.7544 20.7693 24.2385 19.7853 22.9479 19.7853C21.9631 19.7853 21.3761 20.4487 21.1184 21.09C21.0241 21.3182 21.0011 21.6388 21.0011 21.9595V27.9506H17.4352Z" fill="var(--brinc-icon-knockout, var(--color-page-1))"/>
+</svg></a
+          ><a href="https://www.youtube.com/c/BRINCUSA" class="brinc-social" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" width="1em" height="1em" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8.33333" fill="currentColor"/>
+  <path d="M26.3096 13.6115C26.3096 13.6115 24.2982 13.334 19.9785 13.334C15.799 13.334 13.6952 13.6115 13.6952 13.6115C13.1579 13.6117 12.6426 13.8459 12.2627 14.2626C11.8828 14.6793 11.6694 15.2444 11.6694 15.8336V24.1687C11.6693 24.4605 11.7217 24.7494 11.8234 25.0191C11.9252 25.2887 12.0743 25.5337 12.2625 25.7402C12.4506 25.9466 12.6739 26.1103 12.9197 26.2221C13.1656 26.3339 13.4291 26.3915 13.6952 26.3916C13.6952 26.3916 15.6513 26.6674 19.9785 26.6674C24.3035 26.6674 26.3096 26.3916 26.3096 26.3916C26.5758 26.3918 26.8395 26.3344 27.0855 26.2228C27.3315 26.1111 27.555 25.9474 27.7433 25.7409C27.9315 25.5345 28.0807 25.2893 28.1825 25.0195C28.2842 24.7497 28.3364 24.4606 28.3361 24.1687V15.8319C28.3361 15.5402 28.2837 15.2513 28.1818 14.9818C28.08 14.7123 27.9307 14.4674 27.7425 14.2612C27.5543 14.055 27.3308 13.8915 27.085 13.78C26.8391 13.6685 26.5756 13.6113 26.3096 13.6115ZM17.7763 23.3023V16.7025L23.1808 20.0003L17.7763 23.3023Z" fill="var(--brinc-icon-knockout, var(--color-page-1))"/>
+</svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+    </main>
+  </body>
+</html>

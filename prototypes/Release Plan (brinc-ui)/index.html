@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRINC Release Plan</title>
+<!-- Follow the system theme, as before. BRINC re-themes every token from data-theme. -->
+<script>
+  (function () {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var set = function () { document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light'); };
+    set(); if (mq.addEventListener) mq.addEventListener('change', set);
+  })();
+</script>
+<!-- @brinc/ui: one stylesheet, one script. Served from the project root so
+     brinc.css keeps its fonts/ and assets/ neighbours. -->
+<link rel="stylesheet" href="/node_modules/@brinc/ui/dist/brinc.css" />
+<script type="module" src="/node_modules/@brinc/ui/dist/brinc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  /* Page layout only. Every colour, radius, spacing step and type size is a
+     @brinc/ui token; components (Button, Tabs, Tag, Badge, FilterChip, Search,
+     Checkbox, Input, Accordion) are the package's own markup. */
+  :root {
+    /* Release statuses, drawn from the BRINC palette */
+    --s-not_started: var(--color-neutral-400);
+    --s-hobro_progress: var(--color-tertiary-sky);
+    --s-brinc_progress: var(--color-tertiary-teal);
+    --s-brinc_review: var(--color-tertiary-amber);
+    --s-hobro_revisions: var(--color-tertiary-red);
+    --s-ready: var(--color-brand-blue);
+    --s-published: var(--color-tertiary-green);
+    --s-on_hold: var(--color-tertiary-red-dark);
+    --s-other: var(--color-neutral-600);
+    --late: var(--color-error);
+    --rp-pop-shadow: 0 10px 30px color-mix(in srgb, var(--color-section-black) 16%, transparent);
+  }
+  [data-theme='dark'] {
+    --rp-pop-shadow: 0 10px 30px color-mix(in srgb, var(--color-section-black) 60%, transparent);
+  }
+
+  body { background: var(--color-page-0); color: var(--color-body-primary); }
+  a { color: inherit; text-decoration: none; transition: color .3s ease-out; }
+  a:hover { color: var(--color-brand-blue); }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 2px; }
+
+  .wrap { padding-block: var(--spacing-3xl) var(--spacing-5xl); }
+  .card { background: var(--color-page-1); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+  .label { color: var(--color-body-secondary); }
+  .muted { color: var(--color-body-secondary); }
+  .note { color: var(--color-body-secondary); }
+  .strong { color: var(--color-body-primary); }
+
+  /* Header */
+  .top { display: flex; gap: var(--spacing-xl); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+  .eyebrow { margin: 0 0 var(--spacing-sm); color: var(--color-body-secondary); }
+  h1 { margin: 0; }
+  .sub { margin: var(--spacing-sm) 0 0; color: var(--color-body-secondary); display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-sm); align-items: center; }
+  .sub b { color: var(--color-body-primary); font-weight: 600; }
+  .sub .sep { width: 3px; height: 3px; border-radius: var(--radius-lg); background: var(--color-body-secondary); }
+  .flag { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding: 4px 10px; border: 1px solid var(--color-tertiary-amber); border-radius: var(--radius-xs); background: color-mix(in srgb, var(--color-tertiary-amber) 14%, transparent); color: var(--color-body-primary); }
+  .actions { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; align-items: center; }
+  .brinc-button svg { width: 1em; height: 1em; flex: none; }
+  /* Secondary action: the Button's own shape and type, outlined instead of filled. */
+  .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 16px var(--spacing-xl); border: 1px solid var(--color-divider); border-radius: var(--radius-lg); background: transparent; color: var(--color-body-primary); cursor: pointer; white-space: nowrap; text-decoration: none; transition: border-color .3s ease-out, color .3s ease-out; }
+  .ghost:hover { border-color: var(--color-brand-blue); color: var(--color-body-primary); }
+  .ghost svg { width: 1em; height: 1em; flex: none; }
+  /* Column visibility: a quiet eye button at the end of the table header */
+  th.col-ctl, td.col-ctl { width: 1%; padding-left: 0; text-align: right; }
+  .col-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-xxs); color: var(--color-body-secondary); white-space: nowrap; text-transform: none; transition: color .3s ease-out, background-color .3s ease-out; }
+  .col-btn:hover, .col-btn:focus-visible { color: var(--color-body-primary); background: var(--color-page-3); }
+  .col-btn svg { width: 1.4em; height: 1.4em; flex: none; }
+  /* Publication date: the pencil shows only on hover, so a stray click does nothing */
+  .date-cell { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-xs); }
+  .date-edit { all: unset; cursor: pointer; display: inline-flex; padding: 4px; border-radius: var(--radius-xxs); color: var(--color-body-secondary); opacity: 0; transition: opacity .2s ease-out, color .3s ease-out, background-color .3s ease-out; }
+  .date-edit svg { width: 16px; height: 16px; }
+  tr:hover .date-edit, .task:hover .date-edit, .date-edit:focus-visible { opacity: 1; }
+  .date-edit:hover { color: var(--color-body-primary); background: var(--color-page-3); }
+  .task .t { display: flex; align-items: center; gap: 4px; }
+  dialog.confirm { width: min(480px, calc(100vw - 32px)); }
+  dialog.confirm form { margin: 0; }
+  dialog.confirm .brinc-input { margin-top: var(--spacing-sm); }
+  /* Change log: a large sheet over most of the screen */
+  dialog.log-dlg { width: min(1400px, calc(100vw - 48px)); height: calc(100vh - 64px); max-height: none; }
+  dialog.log-dlg[open] { display: flex; flex-direction: column; }
+  .log-tools { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md) var(--spacing-xl); border-bottom: 1px solid var(--color-divider); }
+  .log-tools .brinc-search { max-width: 360px; }
+  .log-body { flex: 1; max-height: none; padding-top: 0; }
+  table.log th { position: sticky; top: 0; background: var(--color-page-1); z-index: 1; }
+  table.log td.when { white-space: nowrap; color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  table.log td.nm { min-width: 240px; }
+  .sync.error { color: var(--late); }
+  .sync.local { color: var(--color-tertiary-amber); }
+  td .cu { font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: var(--text-caption--letter-spacing); text-transform: uppercase; color: var(--color-body-secondary); white-space: nowrap; }
+  .menu .col-row svg { width: 1.15em; height: 1.15em; flex: none; color: var(--color-body-primary); }
+  .menu .col-row[aria-checked="false"] { color: var(--color-body-secondary); }
+  .menu .col-row[aria-checked="false"] svg { color: var(--color-body-secondary); }
+  .menu .col-row .st { margin-left: auto; color: var(--color-body-secondary); }
+  .menu .col-row.fixed { cursor: default; opacity: var(--brinc-disabled-opacity); }
+  .menu .col-row.fixed:hover { background: transparent; }
+  .ghost.sm, .brinc-button.sm { min-height: 40px; padding: 8px var(--spacing-lg); }
+
+  /* Release strip */
+  .strip { margin-top: var(--spacing-3xl); display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--spacing-md); }
+  .mini { padding: var(--spacing-lg) var(--spacing-xl); display: flex; flex-direction: column; gap: var(--spacing-xs); justify-content: center; min-width: 0; }
+  .mini .alt { color: var(--color-body-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .late-n { color: var(--late); font-weight: 600; }
+  .brinc-tabs__tab { white-space: nowrap; }
+
+  /* Progress */
+  .progress { margin-top: var(--spacing-md); padding: var(--spacing-xl) var(--spacing-2xl) 0; }
+  .p-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-md); flex-wrap: wrap; }
+  .p-big { display: flex; align-items: baseline; gap: var(--spacing-sm); margin-top: var(--spacing-xs); }
+  .p-big small { color: var(--color-body-secondary); }
+  .bar { display: flex; gap: 3px; height: 20px; margin: var(--spacing-xl) 0 var(--spacing-md); }
+  .bar span { display: block; height: 100%; border-radius: var(--radius-xxs); min-width: 6px; cursor: pointer; transition: opacity .15s; }
+  .bar span:first-child { border-top-left-radius: var(--radius-lg); border-bottom-left-radius: var(--radius-lg); }
+  .bar span:last-child { border-top-right-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg); }
+  .bar.dim span { opacity: .3; }
+  .bar.dim span.on { opacity: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-xs); padding-bottom: var(--spacing-xl); }
+  .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-body-secondary); padding: 4px 10px; border-radius: var(--radius-xs); transition: background-color .3s ease-out, color .3s ease-out; }
+  .legend button:hover, .legend button[aria-pressed="true"] { background: var(--color-page-3); color: var(--color-body-primary); }
+  .legend b { color: var(--color-body-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sw { width: 10px; height: 10px; border-radius: var(--radius-lg); flex: none; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--color-divider); margin: 0 calc(-1 * var(--spacing-2xl)); }
+  .stat { all: unset; cursor: pointer; padding: var(--spacing-lg) var(--spacing-2xl); display: flex; flex-direction: column; gap: var(--spacing-xxs); border-left: 1px solid var(--color-divider); transition: background-color .3s ease-out; }
+  .stat:first-child { border-left: 0; border-bottom-left-radius: var(--radius-md); }
+  .stat:last-child { border-bottom-right-radius: var(--radius-md); }
+  .stat:hover { background: var(--color-page-2); }
+  .stat[aria-pressed="true"] { background: var(--color-page-2); box-shadow: inset 0 -2px 0 var(--color-brand-blue); }
+  .stat .n { font-variant-numeric: tabular-nums; }
+  .stat .h { color: var(--color-body-secondary); }
+  .stat .h b { color: var(--color-body-primary); font-weight: 600; }
+  .stat.warn .n { color: var(--late); }
+
+  /* Toolbar */
+  .toolbar { margin-top: var(--spacing-3xl); padding: var(--spacing-lg) var(--spacing-xl); display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .row { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; align-items: center; }
+  .row .grow { flex: 1; }
+  .toolbar .brinc-search { width: 260px; min-height: 52px; }
+  select.f { min-height: 52px; padding: 0 40px 0 var(--spacing-md); border-radius: var(--radius-xs); border: 1px solid var(--color-divider); background-color: transparent; color: var(--color-body-primary); cursor: pointer; appearance: none; max-width: 220px; transition: border-color .3s ease-out;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+  [data-theme='dark'] select.f { border-color: var(--color-images-200); }
+  select.f:hover, select.f:focus-visible { border-color: var(--color-brand-blue); outline: none; }
+  select.f.active, [data-theme='dark'] select.f.active { border-color: var(--color-brand-blue); box-shadow: inset 0 0 0 1px var(--color-brand-blue); }
+  select.f option { background: var(--color-page-1); color: var(--color-body-primary); }
+  .linkbtn { all: unset; cursor: pointer; color: var(--color-body-primary); text-decoration: underline; text-underline-offset: 3px; transition: color .3s ease-out; }
+  .linkbtn:hover { color: var(--color-brand-blue); }
+  .linkbtn[hidden] { display: none; }
+  .count { color: var(--color-body-secondary); }
+  .people { border-top: 1px solid var(--color-divider); padding-top: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-sm); position: relative; }
+  .people .count { position: absolute; right: 0; top: var(--spacing-lg); }
+  .prow { display: flex; align-items: center; gap: var(--spacing-xs); flex-wrap: wrap; }
+  /* FilterChip, at toolbar density */
+  .people .brinc-filter { min-height: 40px; padding: 6px var(--spacing-md); gap: var(--spacing-xs); }
+  .people .brinc-filter .c { color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  .people .brinc-filter[aria-pressed="true"] .c { color: inherit; }
+  .people .brinc-filter.zero { color: var(--color-body-secondary); }
+  .expander { all: unset; cursor: pointer; color: var(--color-body-secondary); display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: var(--radius-xxs); transition: color .3s ease-out; }
+  .expander:hover { color: var(--color-body-primary); }
+  .expander svg { width: 14px; height: 14px; transition: transform .15s; }
+  .expander[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+  /* Team badge: the solid Badge, one fill per team */
+  .team.brinc-badge { padding: 3px 8px; border-radius: var(--radius-xxs); }
+  .team.brinc-badge.brinc { background: var(--color-brand-blue); color: var(--color-section-black); }
+  [data-theme='dark'] .team.brinc-badge:not(.brinc):not(.none) { background: var(--color-body-primary); color: var(--color-section-black); }
+  .team.brinc-badge.none { background: transparent; color: var(--color-body-secondary); box-shadow: inset 0 0 0 1px var(--color-divider); }
+
+  /* Views */
+  .view { margin-top: var(--spacing-xl); }
+  .day { margin-top: var(--spacing-3xl); }
+  .day:first-child { margin-top: 0; }
+  .day-head { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; padding: 0 0 var(--spacing-sm); border-bottom: 2px solid var(--color-rule-strong); }
+  .day-head h2 { margin: 0; }
+  .day-head .meta { color: var(--color-body-secondary); }
+  .hour { display: grid; grid-template-columns: 8rem 1fr; gap: var(--spacing-xl); padding: var(--spacing-xl) 0; border-bottom: 1px solid var(--color-divider); }
+  .hour.nohour { grid-template-columns: 1fr; }
+  .hour:last-child { border-bottom: 0; }
+  .hour-label .h { font-variant-numeric: tabular-nums; }
+  .hour-label .h2 { color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  .hour.is-now .hour-label .h { color: var(--color-brand-blue); }
+  .items { display: flex; flex-direction: column; gap: var(--spacing-sm); min-width: 0; }
+  .now-line { display: flex; align-items: center; gap: var(--spacing-sm); color: var(--late); margin: 4px 0; }
+  .now-line::after { content: ""; flex: 1; height: 2px; background: var(--late); border-radius: var(--radius-xxs); }
+
+  .task { display: grid; grid-template-columns: 6rem 1fr auto; gap: var(--spacing-xl); align-items: center; padding: var(--spacing-lg) var(--spacing-xl); border-left: 4px solid var(--sc, var(--color-divider)); }
+  .task .t { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .task .t.muted { color: var(--color-body-secondary); }
+  .task .main { min-width: 0; }
+  .task .name { overflow-wrap: anywhere; }
+  .parent { display: block; color: var(--color-body-secondary); margin-bottom: 2px; }
+  .ext { display: inline-block; width: .75em; height: .75em; margin-left: 6px; vertical-align: 0; color: var(--color-body-secondary); }
+  .task .meta { margin-top: var(--spacing-sm); display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-sm); align-items: center; color: var(--color-body-secondary); }
+  .task .right { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-sm); }
+  .who { display: inline-flex; align-items: center; gap: var(--spacing-xs); white-space: nowrap; }
+  .who.empty { color: var(--color-body-secondary); }
+  .late { display: inline-flex; align-items: center; gap: 6px; color: var(--late); }
+  .late::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-lg); background: var(--late); }
+
+  /* Release status: the Tag, coloured by status, label kept readable */
+  .pill.brinc-tag { --brinc-tag-colour: var(--sc); color: var(--color-body-primary); background-color: color-mix(in srgb, var(--sc) 14%, transparent); }
+  button.pill.brinc-tag { cursor: pointer; transition: background-color .3s ease-out; }
+  button.pill.brinc-tag:hover { background-color: color-mix(in srgb, var(--sc) 26%, transparent); }
+  .pill .brinc-tag__dot { background-color: var(--sc); }
+  .caret { width: 10px; height: 10px; color: var(--color-body-secondary); flex: none; }
+  .edit { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: var(--spacing-xs); padding: 4px 8px; margin: -4px -8px; border-radius: var(--radius-xxs); transition: background-color .3s ease-out; }
+  .edit:hover { background: var(--color-page-3); }
+
+  .src { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: var(--radius-xxs); background: var(--color-page-3); color: var(--color-body-primary); white-space: nowrap; text-decoration: none; position: relative; }
+  .src:hover { color: var(--color-body-primary); background: color-mix(in srgb, var(--color-brand-blue) 18%, var(--color-page-3)); }
+  .src i { width: 7px; height: 7px; border-radius: var(--radius-lg); background: var(--color-neutral-600); flex: none; font-style: normal; }
+  .src-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .src-x { all: unset; cursor: pointer; line-height: 1; color: var(--color-body-secondary); padding: 0 2px; display: none; }
+  .src-item { display: inline-flex; align-items: center; gap: 2px; }
+  .src-item:hover .src-x { display: inline; }
+  .src-x:hover { color: var(--late); }
+  .add { all: unset; cursor: pointer; color: var(--color-body-secondary); padding: 2px 8px; border-radius: var(--radius-xxs); border: 1px dashed var(--color-divider); white-space: nowrap; transition: color .3s ease-out, border-color .3s ease-out; }
+  .add:hover { color: var(--color-body-primary); border-color: var(--color-brand-blue); }
+
+  .empty-msg { padding: var(--spacing-4xl) var(--spacing-xl); text-align: center; color: var(--color-body-secondary); }
+
+  /* Table: the Table's rules (strong rule under the head, subtle between rows) at data density */
+  .tbl-wrap { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-divider) transparent; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: var(--spacing-md) var(--spacing-md); border-bottom: 1px solid var(--color-divider); vertical-align: middle; }
+  th { font-family: var(--font-primary); font-weight: 500; font-size: var(--text-label-s); line-height: 1.2; text-transform: uppercase; color: var(--color-body-secondary); white-space: nowrap; user-select: none; border-bottom: 2px solid var(--color-rule-strong); }
+  th[data-sort] { cursor: pointer; transition: color .3s ease-out; }
+  th[data-sort]:hover { color: var(--color-body-primary); }
+  th .arr { color: var(--color-brand-blue); margin-left: 4px; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--color-page-2); }
+  td.nm { min-width: 280px; font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  td.num .d { display: block; color: var(--color-body-secondary); font-weight: 500; }
+  td.num .late { justify-content: flex-end; }
+  th.num { text-align: right; }
+
+  /* Workflow */
+  .wf-note { margin: 0 0 var(--spacing-md); }
+  .step { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tick { all: unset; cursor: pointer; width: 22px; height: 22px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1.5px var(--color-divider); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: box-shadow .3s ease-out; }
+  .tick:hover { box-shadow: inset 0 0 0 1.5px var(--color-brand-blue); }
+  .tick svg { width: 12px; height: 12px; color: var(--color-section-black); display: none; }
+  .tick.on { background: var(--s-published); box-shadow: none; }
+  .tick.on svg { display: block; }
+  .owner { all: unset; cursor: pointer; color: var(--color-body-primary); padding: 2px 6px; border-radius: var(--radius-xxs); }
+  .owner.unset { color: var(--color-body-secondary); }
+  .owner:hover { background: var(--color-page-3); }
+  .wfprog { color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+
+  /* Checklist: the Accordion, one item */
+  .check { margin-top: var(--spacing-4xl); padding: 0 var(--spacing-xl); }
+  .check .brinc-accordion__item { border: 0; }
+  .check .brinc-accordion__trigger { padding-block: var(--spacing-lg); }
+  .check .brinc-accordion__title { display: flex; align-items: baseline; gap: var(--spacing-md); flex-wrap: wrap; }
+  .check .brinc-accordion__body { max-width: none; padding-bottom: var(--spacing-xl); color: var(--color-body-primary); }
+  .cl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); }
+  .cl { padding: var(--spacing-lg) var(--spacing-xl); background: var(--color-page-2); border-radius: var(--radius-sm); }
+  .cl h3 { margin: 0 0 2px; display: flex; justify-content: space-between; gap: var(--spacing-sm); }
+  .cl h3 span { color: var(--color-body-secondary); }
+  .cl .when { color: var(--color-body-secondary); margin-bottom: var(--spacing-sm); }
+  .cl .brinc-checkbox { display: flex; align-items: flex-start; padding: var(--spacing-sm) 0; border-top: 1px solid var(--color-divider); }
+  .cl .brinc-checkbox:first-of-type { border-top: 0; }
+  .cl .brinc-checkbox.done .brinc-checkbox__label { color: var(--color-body-secondary); text-decoration: line-through; }
+  .rollback { margin-top: var(--spacing-md); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); }
+  .rollback div { padding: var(--spacing-lg) var(--spacing-xl); border: 1px solid var(--color-divider); border-radius: var(--radius-sm); }
+  .rollback h3 { margin: 0 0 var(--spacing-xs); }
+  .rollback p { margin: 0; color: var(--color-body-secondary); }
+
+  /* Popover menu */
+  .menu { position: absolute; z-index: 100; min-width: 220px; max-height: 360px; overflow: auto; background: var(--color-page-1); border: 1px solid var(--color-divider); border-radius: var(--radius-sm); box-shadow: var(--rp-pop-shadow); padding: 6px; }
+  .menu .grp { color: var(--color-body-secondary); padding: 8px 10px 4px; display: flex; align-items: center; gap: 6px; }
+  .menu button:not(.brinc-button):not(.ghost) { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--spacing-xs); width: 100%; padding: 8px 10px; border-radius: var(--radius-xxs); }
+  .menu button:not(.brinc-button):not(.ghost):hover, .menu button:not(.brinc-button):not(.ghost):focus-visible { background: var(--color-page-3); outline: none; }
+  .menu button .chk { margin-left: auto; color: var(--color-brand-blue); font-weight: 700; }
+  .menu hr { border: 0; border-top: 1px solid var(--color-divider); margin: 6px 4px; }
+  .menu form { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: 6px; width: 340px; }
+  .menu form .r { display: flex; gap: var(--spacing-xs); justify-content: flex-end; }
+
+  /* Dialogs */
+  dialog { margin: auto; border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 0; width: min(760px, calc(100vw - 32px)); background: var(--color-page-1); color: var(--color-body-primary); box-shadow: var(--rp-pop-shadow); }
+  dialog::backdrop { background: color-mix(in srgb, var(--color-section-black) 55%, transparent); backdrop-filter: blur(var(--blur-xxs)); }
+  .dlg-head { padding: var(--spacing-lg) var(--spacing-xl); border-bottom: 1px solid var(--color-divider); display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-sm); }
+  .dlg-head h2 { margin: 0; }
+  .dlg-body { padding: var(--spacing-lg) var(--spacing-xl); max-height: 65vh; overflow: auto; }
+  .dlg-foot { padding: var(--spacing-md) var(--spacing-xl); border-top: 1px solid var(--color-divider); display: flex; justify-content: space-between; gap: var(--spacing-sm); flex-wrap: wrap; }
+  .x { all: unset; cursor: pointer; font-size: var(--text-h4); line-height: 1; color: var(--color-body-secondary); padding: 2px 8px; border-radius: var(--radius-xxs); }
+  .x:hover { background: var(--color-page-3); color: var(--color-body-primary); }
+  .map-row { display: grid; grid-template-columns: 11rem 1fr 1fr; gap: var(--spacing-sm); align-items: center; padding: var(--spacing-xs) 0; border-top: 1px solid var(--color-divider); }
+  .map-row:first-child { border-top: 0; }
+  .map-row .fl { font-weight: 600; }
+  .map-row .fl small { display: block; margin-top: 2px; }
+  .map-row select { width: 100%; max-width: none; min-height: 44px; }
+  .map-row .smp { color: var(--color-body-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .req { color: var(--late); }
+  .help ol { margin: var(--spacing-xs) 0 var(--spacing-md); padding-left: var(--spacing-xl); }
+  .help li { margin: var(--spacing-xxs) 0; }
+  .help b { font-weight: 600; }
+  .help h3 { margin: var(--spacing-lg) 0 var(--spacing-xs); }
+  .help h3:first-child { margin-top: 0; }
+  .help td, .help th { padding: var(--spacing-xs) var(--spacing-sm); }
+
+  .drop { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; background: color-mix(in srgb, var(--color-brand-blue) 16%, transparent); backdrop-filter: blur(var(--blur-xxs)); }
+  .drop.on { display: flex; }
+  .drop div { background: var(--color-page-1); border: 2px dashed var(--color-brand-blue); border-radius: var(--radius-md); padding: var(--spacing-3xl) var(--spacing-4xl); }
+  .toast { position: fixed; left: 50%; bottom: var(--spacing-xl); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .2s; background: var(--color-section-black); color: var(--color-section-white); padding: var(--spacing-sm) var(--spacing-lg); border-radius: var(--radius-xs); z-index: 120; max-width: calc(100vw - 32px); pointer-events: none; }
+  [data-theme='dark'] .toast { background: var(--color-section-white); color: var(--color-section-black); }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err, [data-theme='dark'] .toast.err { background: var(--color-tertiary-red-dark); color: var(--color-section-white); }
+
+  @media (max-width: 1080px) {
+    .strip { grid-template-columns: 1fr 1fr; }
+    .strip .tzcard { grid-column: 1 / -1; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--color-divider); }
+    .cl-grid, .rollback { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .strip { grid-template-columns: 1fr; }
+    .progress { padding: var(--spacing-lg) var(--spacing-lg) 0; }
+    .stats { margin: 0 calc(-1 * var(--spacing-lg)); }
+    .stat { padding: var(--spacing-md) var(--spacing-lg); }
+    .hour { grid-template-columns: 1fr; gap: var(--spacing-sm); }
+    .task { grid-template-columns: 1fr; gap: var(--spacing-sm); }
+    .task .right { align-items: flex-start; }
+    .toolbar .brinc-search { width: 100%; flex: 1 1 100%; }
+    .brinc-tabs { overflow-x: auto; }
+    .map-row { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .actions, .toolbar, .drop, .toast, .add, .src-x { display: none !important; }
+    body { background: var(--color-section-ffffff); }
+  }
+</style>
+</head>
+<body class="typo-body-14">
+<div class="container wrap">
+
+  <header class="top">
+    <div>
+      <p class="eyebrow typo-caption">Hobro x BRINC · Release plan</p>
+      <h1 id="releaseName" class="typo-h3">Release plan</h1>
+      <p class="sub" id="sourceLine"></p>
+    </div>
+    <div class="actions">
+      <button class="brinc-button brinc-button--primary" id="uploadBtn" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M3 13v2.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>
+        Upload ClickUp export
+      </button>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+      <button class="ghost" id="mapBtn" type="button">Columns</button>
+      <button class="ghost" id="helpBtn" type="button">How to export</button>
+      <a class="ghost" id="listLink" target="_blank" rel="noopener">Open ClickUp
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"/></svg>
+      </a>
+      <button class="ghost" id="logBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h9M7 10h9M7 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01"/></svg>Log</button>
+    </div>
+  </header>
+
+  <section class="strip" aria-label="Release">
+    <div class="card mini" id="releaseCard"></div>
+    <div class="card mini" id="countCard"></div>
+    <div class="card mini tzcard">
+      <span class="label typo-label-12">Time zone</span>
+      <div class="brinc-tabs brinc-tabs--segmented" id="tzSeg" role="tablist" aria-label="Time zone"></div>
+    </div>
+  </section>
+
+  <section class="card progress" id="progress" aria-label="Release progress"></section>
+
+  <section class="card toolbar" aria-label="Views and filters">
+    <div class="row">
+      <div class="brinc-tabs brinc-tabs--segmented" id="viewSeg" role="tablist" aria-label="View">
+        <button type="button" role="tab" class="brinc-tabs__tab" data-view="timeline" aria-selected="true" tabindex="0">Timeline</button><button type="button" role="tab" class="brinc-tabs__tab" data-view="table" aria-selected="false" tabindex="-1">Table</button><button type="button" role="tab" class="brinc-tabs__tab" data-view="workflow" aria-selected="false" tabindex="-1">Hobro workflow</button>
+      </div>
+      <div class="brinc-search">
+        <input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks" enterkeyhint="search" class="brinc-search__field"><span class="brinc-search__mark" aria-hidden="true"><svg viewBox="0 0 16.7061 16.7118" fill="none" width="0.9997em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-search__icon"><path d="M7.49837 0C3.36611 0 0 3.3661 0 7.49838C0 11.6306 3.36611 15.0033 7.49837 15.0033C9.26339 15.0033 10.8867 14.3848 12.1696 13.3578L15.293 16.4795C15.4506 16.6306 15.6611 16.7139 15.8794 16.7117C16.0978 16.7095 16.3065 16.6219 16.461 16.4676C16.6155 16.3133 16.7035 16.1047 16.706 15.8863C16.7085 15.668 16.6255 15.4574 16.4746 15.2995L13.3512 12.1762C14.3791 10.8913 14.9984 9.26544 14.9984 7.49838C14.9984 3.3661 11.6306 0 7.49837 0ZM7.49837 1.66669C10.7299 1.66669 13.3301 4.26686 13.3301 7.49838C13.3301 10.7299 10.7299 13.3366 7.49837 13.3366C4.26684 13.3366 1.66667 10.7299 1.66667 7.49838C1.66667 4.26686 4.26684 1.66669 7.49837 1.66669Z" fill="currentColor"></path></svg></span>
+      </div>
+      <select class="f typo-body-14" id="fDay" aria-label="Day"></select>
+      <select class="f typo-body-14" id="fStatus" aria-label="Release status"></select>
+      <select class="f typo-body-14" id="fType" aria-label="Type"></select>
+      <label class="brinc-checkbox"><span class="brinc-checkbox__control"><input type="checkbox" class="brinc-checkbox__field" id="fHide"><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-checkbox__tick"><path d="M10.1811 16C9.9685 16 9.82677 15.9291 9.68504 15.7874L6.2126 12.2441C5.92913 11.9606 5.92913 11.5354 6.2126 11.252C6.49606 10.9685 6.92126 10.9685 7.20472 11.252L10.1811 14.2283L17.1968 7.2126C17.4803 6.92913 17.9055 6.92913 18.189 7.2126C18.4724 7.49606 18.4724 7.92126 18.189 8.20472L10.748 15.7874C10.6063 15.8583 10.3937 16 10.1811 16Z" fill="currentColor"></path></svg></span><span class="brinc-checkbox__label">Hide published</span></label>
+      <button class="linkbtn" id="clearBtn" type="button" hidden>Clear filters</button>
+    </div>
+    <div class="people" id="people" aria-label="Teams and executors"></div>
+  </section>
+
+  <main class="view" id="view"></main>
+
+  <section class="card check" id="checklist">
+    <div class="brinc-accordion">
+      <div class="brinc-accordion__item" data-state="closed">
+        <h2 class="brinc-accordion__heading">
+          <button type="button" id="checklist-trigger" data-accordion-value="checklist" aria-expanded="false" aria-controls="checklist-panel" class="brinc-accordion__trigger">
+            <span class="brinc-accordion__title typo-h5">Go-live checklist and rollback <span class="note typo-body-14" id="clSummary"></span></span><span class="brinc-accordion__mark"><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-accordion__plus"><path d="M12 1V23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M1 12H23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-accordion__minus"><path d="M1 12H23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          </button>
+        </h2>
+        <div role="region" id="checklist-panel" aria-labelledby="checklist-trigger" class="brinc-accordion__panel">
+          <div class="brinc-accordion__body typo-body-14" id="checkBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="mapDlg" aria-labelledby="mapTitle" class="typo-body-14">
+  <div class="dlg-head"><h2 id="mapTitle" class="typo-h5">Match file columns</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <p class="note" id="mapIntro" style="margin-top:0"></p>
+    <div id="mapRows"></div>
+    <div class="map-row">
+      <div class="fl">Date format in file<small class="muted typo-body-11">Only for dates like 05/06/2026</small></div>
+      <select class="f typo-body-14" id="dateOrder"><option value="auto">Detect automatically</option><option value="MDY">MM/DD/YYYY</option><option value="DMY">DD/MM/YYYY</option></select>
+      <div class="smp"></div>
+    </div>
+    <div class="map-row">
+      <div class="fl">Time zone of file dates<small class="muted typo-body-11">ClickUp exports in your account time zone</small></div>
+      <select class="f typo-body-14" id="srcTz"></select>
+      <div class="smp"></div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost sm" id="resetBtn" type="button">Reset to the Dec 15 export</button>
+    <div class="actions"><button class="ghost sm" data-close type="button">Cancel</button><button class="brinc-button brinc-button--primary sm" id="applyMap" type="button">Apply</button></div>
+  </div>
+</dialog>
+
+<dialog id="nameDlg" aria-labelledby="nameTitle" class="typo-body-14 confirm">
+  <form id="nameForm">
+    <div class="dlg-head"><h2 id="nameTitle" class="typo-h5">First, what's your name?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <p class="note" style="margin-top:0">Your changes are shared with the team, and the change log shows who made each one. We ask once and remember it in this browser. You'll make your change right after this.</p>
+      <div class="brinc-input"><label class="brinc-input__label" for="nameInput">Your name</label><input id="nameInput" class="brinc-input__field" autocomplete="name" maxlength="60" placeholder="e.g. Eugene" required><p class="brinc-input__error" id="nameErr" hidden>Enter your name here, not a link. You can add the link in the next step.</p></div>
+    </div>
+    <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" type="button" data-close>Cancel</button><button class="brinc-button brinc-button--primary sm" type="submit">Continue</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg" aria-labelledby="pwTitle" class="typo-body-14 confirm">
+  <form id="pwForm">
+    <div class="dlg-head"><h2 id="pwTitle" class="typo-h5">Enter the password</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <p class="note" id="pwReason" style="margin-top:0"></p>
+      <div class="brinc-input" id="pwField"><label class="brinc-input__label" for="pwInput">Password</label><input id="pwInput" type="password" class="brinc-input__field" autocomplete="off" required><p class="brinc-input__error" id="pwErr" hidden>That password is not right.</p></div>
+      <p id="pwOk" hidden style="margin:0">Password accepted. Choose the ClickUp export to upload.</p>
+    </div>
+    <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" type="button" data-close>Cancel</button><button class="brinc-button brinc-button--primary sm" type="submit" id="pwGo">Continue</button><button class="brinc-button brinc-button--primary sm" type="button" id="pwPick" hidden>Choose file</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="logDlg" aria-labelledby="logTitle" class="typo-body-14 log-dlg">
+  <div class="dlg-head"><h2 id="logTitle" class="typo-h5">Change log</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="log-tools">
+    <div class="brinc-search"><input id="logQ" type="search" placeholder="Search the log" aria-label="Search the log" class="brinc-search__field"></div>
+    <span class="note" id="logCount"></span>
+  </div>
+  <div class="dlg-body log-body" id="logBody"></div>
+  <div class="dlg-foot"><span class="note" id="logMe"></span><div class="actions"><button class="ghost sm" type="button" id="logRename">Change my name</button><button class="ghost sm" type="button" data-close>Close</button></div></div>
+</dialog>
+
+<dialog id="dateDlg" aria-labelledby="dateTitle" class="typo-body-14 confirm">
+  <div class="dlg-head"><h2 id="dateTitle" class="typo-h5">Change the publication date?</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <p style="margin-top:0">Are you sure you want to change the publication date?</p>
+    <p class="note" id="dateWhat" style="margin-bottom:0"></p>
+  </div>
+  <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" id="dateYes" type="button">Yes, change it</button><button class="brinc-button brinc-button--primary sm" id="dateNo" data-close type="button">No</button></div></div>
+</dialog>
+
+<dialog id="helpDlg" aria-labelledby="helpTitle" class="typo-body-14">
+  <div class="dlg-head"><h2 id="helpTitle" class="typo-h5">Update this page from ClickUp</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="dlg-body help">
+    <h3 class="typo-h6">Export from ClickUp</h3>
+    <ol>
+      <li>Open the RoboSwap launch list in ClickUp (List view).</li>
+      <li>Click <b>Customize</b> in the top right, then <b>Export view</b>.</li>
+      <li>Choose <b>All columns</b> and <b>Excel</b>, then click <b>Download</b>.</li>
+      <li>Click <b>Upload ClickUp export</b> here, or drop the file anywhere on the page.</li>
+    </ol>
+    <h3 class="typo-h6">What an upload changes</h3>
+    <p class="note" style="margin:0">The file replaces the task list. Your edits on this page (release status, team, executor, sources, workflow steps) stay, unless the file has a newer value in the same field. Edits are saved in this browser only.</p>
+    <h3 class="typo-h6">Fields this page reads</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ClickUp field</th><th>Used for</th></tr></thead>
+      <tbody id="fieldHelp"></tbody>
+    </table></div>
+  </div>
+  <div class="dlg-foot"><span></span><button class="ghost sm" data-close type="button">Close</button></div>
+</dialog>
+
+<div class="drop" id="drop"><div class="typo-h5">Drop the ClickUp export to update the plan</div></div>
+<div class="toast typo-body-14" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   CONFIG - edit this block to change the release, people, statuses and steps.
+   ========================================================================= */
+const CONFIG = {
+  releaseName: 'Responder Station RoboSwap launch',
+  // Release start, in the time zone below (Kyiv). Shown in the selected time zone.
+  release: { date: '2026-12-16', time: '15:00', tz: 'Europe/Kiev' },
+  clickupListUrl: 'https://app.clickup.com/9011659770/v/li/901115661273',
+  // Shared storage: the Google Apps Script web app URL (ends in /exec). Empty = this browser only.
+  syncUrl: 'https://script.google.com/macros/s/AKfycbweJ-RLu2zEOELVFBf1V92ei8h6he8nvOwGtoMYZGc5MfT-YxDjH7q2d9uWtH8qSSnqeQ/exec',
+  taskUrlBase: 'https://app.clickup.com/t/',
+  sourceTimeZone: 'Europe/Kiev',
+  zones: [
+    { id: 'America/Los_Angeles', label: 'Seattle (PT)',  short: 'PT' },   // first = default
+    { id: 'Europe/Kiev',         label: 'Kyiv',          short: 'Kyiv' },
+    { id: 'America/New_York',    label: 'New York (ET)', short: 'ET' }
+  ],
+  teams: [
+    { key: 'BRINC', label: 'BRINC', css: 'brinc', open: true,
+      people: [ ['Blake'], ['Walker'], ['Christine', 'ch'], ['Jacob', 'jo', 'jacob osterhout'], ['David', 'db', 'david benowitz'] ] },
+    { key: 'Hobro', label: 'Hobro', css: '', open: false,
+      people: [ ['Eugene', 'eb', 'eugene berezhnyi', 'evgen'], ['Evgen M', 'em'], ['Alex', 'oleksii'], ['Mariia', 'maria'], ['Anton'], ['Nick'], ['Alina'], ['Elizabeth'] ] }
+  ],
+  // Release statuses, in pipeline order.
+  statuses: [
+    { key: 'not_started',     label: 'Not started' },
+    { key: 'hobro_progress',  label: 'Hobro - In progress' },
+    { key: 'brinc_progress',  label: 'BRINC - In progress' },
+    { key: 'brinc_review',    label: 'BRINC - In review' },
+    { key: 'hobro_revisions', label: 'Hobro - Revisions' },
+    { key: 'ready',           label: 'Ready to publish' },
+    { key: 'published',       label: 'Published' },
+    { key: 'on_hold',         label: 'On hold' }
+  ],
+  // Starting release status for each ClickUp status, until someone sets it here.
+  // "progress" becomes Hobro - In progress or BRINC - In progress, by team.
+  clickupStatusMap: {
+    'assigned': 'not_started', 'workback timeline': 'not_started', 'to do': 'not_started', 'open': 'not_started',
+    'in progress': 'progress', '1st pass': 'progress',
+    '2nd pass': 'brinc_review', 'final proofing': 'brinc_review',
+    'scheduled': 'ready',
+    'hold': 'on_hold', 'on hold': 'on_hold',
+    'complete': 'published', 'closed': 'published', 'published': 'published', 'live': 'published'
+  },
+  // Hobro workflow view: internal steps for Hobro tasks, with default owners.
+  workflow: [
+    { key: 'check',  label: 'Content check', owner: 'Eugene' },
+    { key: 'upload', label: 'Dev upload',    owner: 'Mariia' },
+    { key: 'pr',     label: 'PR review',     owner: 'Alex' },
+    { key: 'qa',     label: 'QA',            owner: '' }
+  ],
+  checklist: [
+    { id: 'before', title: 'Before release', when: 'By Tuesday end of day', items: [
+      'Go / no-go confirmed with BRINC.',
+      'Content freeze on staging: no new edits after approval.',
+      'Full production backup taken (files and database).',
+      'SEO titles, meta descriptions and OG images filled in on staging.',
+      'Publish order and executors confirmed on this page.'
+    ]},
+    { id: 'during', title: 'Release window', when: 'Wednesday, from 5:00 AM PT (3:00 PM Kyiv)', items: [
+      'Post "release started" in Slack.',
+      'Publish items in the order on the timeline.',
+      'Make sure the staging "Discourage search engines" setting did not carry over.',
+      'Clear the WP Rocket cache after each batch.',
+      'Set each task to Published here and in ClickUp as it goes live.'
+    ]},
+    { id: 'after', title: 'After release', when: 'Right after the last item', items: [
+      'Smoke test every updated page on desktop and mobile.',
+      'Test forms and CTAs (Contact, Request a demo).',
+      'Check canonicals and internal links point to brincdrones.com.',
+      'Confirm new pages are in the sitemap and request indexing in Search Console.',
+      'Refresh link previews (LinkedIn Post Inspector, Facebook Sharing Debugger).',
+      'Run GTM Preview on the SDI product pages to confirm events still fire.',
+      'Post "release done" in Slack with the list of live pages.'
+    ]}
+  ],
+  rollback: [
+    { title: 'Rollback trigger', text: 'A page is broken, shows staging content, or a form stops working after publishing.' },
+    { title: 'Rollback steps', text: 'Restore the affected page from its previous WordPress revision. For a sitewide issue, restore the pre-release backup.' },
+    { title: 'Owners', text: 'Hobro dev team runs the rollback. Eugene and David make the call and update BRINC in Slack.' }
+  ]
+};
+
+/* Fields read from the ClickUp export. */
+const FIELDS = [
+  { key: 'name',          label: 'Task name',       req: true, exact: ['task name', 'name', 'task', 'title'], contains: ['task name'], help: 'Task name' },
+  { key: 'id',            label: 'Task ID',         exact: ['task id', 'id'], contains: [], help: 'Link to the ClickUp task' },
+  { key: 'url',           label: 'Task link',       exact: ['task url', 'url', 'task link', 'clickup link', 'clickup url'], contains: ['task url'] },
+  { key: 'parentName',    label: 'Parent task',     exact: ['parent name', 'parent task', 'parent'], contains: [], help: 'Small label above subtasks' },
+  { key: 'parentId',      label: 'Parent ID',       exact: ['parent id'], contains: [] },
+  { key: 'releaseStatus', label: 'Release status',  exact: ['release status', 'release stage', 'publish status', 'publication status'], contains: ['release status'], help: 'Optional. If missing, the ClickUp status sets a starting release status' },
+  { key: 'clickupStatus', label: 'ClickUp status',  exact: ['status', 'task status'], contains: [], help: 'Shown in the table, and sets the starting release status' },
+  { key: 'executor',      label: 'Executor',        exact: ['executor', 'executed by', 'publisher', 'published by', 'who publishes'], contains: ['executor'], help: 'The person who does or publishes the task' },
+  { key: 'team',          label: 'Team',            exact: ['team', 'assignee team', 'company', 'executor team'], contains: [], help: 'Optional. Worked out from the executor' },
+  { key: 'publishAt',     label: 'Publication date', req: true, exact: ['publication date', 'publish date', 'release date', 'go live date', 'publish at', 'launch date', 'due date'], contains: ['publication date', 'publish date'], help: 'Day and hour on the timeline (date with time on)' },
+  { key: 'publishTime',   label: 'Publication time', exact: ['publication time', 'publish time', 'release time'], contains: [] },
+  { key: 'type',          label: 'Type / tags',     exact: ['content type', 'type', 'category', 'tags'], contains: ['content type'], help: 'Type label on each task' },
+  { key: 'sources',       label: 'Sources',         exact: ['sources', 'source', 'doc link', 'doc links', 'links', 'assets'], contains: ['doc link', 'source'], help: 'Link chips (Google Doc, Figma, Frame.io...)' },
+  { key: 'sources2',      label: 'More sources',    exact: ['figma', 'figma link', 'frame.io', 'frame.io link', 'design link', 'drive link', 'asset link'], contains: ['figma', 'frame.io'] },
+  { key: 'notes',         label: 'Notes',           exact: ['notes', 'release notes'], contains: [] }
+];
+
+/* The RoboSwap launch list as exported from ClickUp on Dec 15, 2026 (Tags added from the list view).
+   Replaced by the first upload. */
+const SNAPSHOT = {
+  fileName: 'ClickUp export, Dec 15',
+  takenAt: Date.UTC(2026, 11, 15, 21, 52),
+  headers: ["Task ID", "Task Name", "Parent ID", "Parent Name", "Status", "Executor (users)", "Doc Link (short text)", "Publication date (date)", "Tags"],
+  rows: [
+    ["868mrjk58", "Press Release – Responder Station RoboSwap Announcement", "", "", "scheduled", "[Jacob Osterhout]", "https://docs.google.com/document/d/1cco3Ind4lpDECjJZ5Tl71G_ulo2nh_SX9_2C5HsTKKA/edit?usp=sharing", "Wednesday, December 16th 2026, 3:00:00 pm +02:00", "comms, design"],
+    ["1gb2ryf5rng", "RoboSwap Video – Thumbnail, YT Title & Description", "", "", "scheduled", "[David Benowitz]", "", "Wednesday, December 16th 2026, 4:00:00 pm +02:00", "design"],
+    ["868mrjgb8", "eBlast - Launch", "", "", "scheduled", "[David Benowitz]", "https://docs.google.com/document/d/1GrFw_u1wG9GikC5fsFcA8jE4OV7zY_YOYvsg_CcoI7Y/edit?usp=sharing", "Wednesday, December 16th 2026, 4:00:00 pm +02:00", "design, email"],
+    ["868mrjg9m", "Page meta data", "", "", "final proofing", "[Eugene Berezhnyi]", "", "Wednesday, December 16th 2026, 3:00:00 pm +02:00", "website"],
+    ["868mrjg97", "[Landing Page + Website] - Responder Station RoboSwap", "", "", "2nd pass", "[Eugene Berezhnyi]", "", "Wednesday, December 16th 2026, 3:00:00 pm +02:00", "website"],
+    ["868mrjg9f", "[HP State 1] – Promo Banner Widget", "", "", "2nd pass", "[Eugene Berezhnyi]", "", "Wednesday, December 16th 2026, 3:45:00 pm +02:00", "website"],
+    ["868my0zd9", "Responder Station RoboSwap – Engineering Article", "", "", "2nd pass", "[Jacob Osterhout]", "https://docs.google.com/document/d/1bLUWec_N1JOIK9xqe0JO5aWLYd86Ru8qEIwhVDDnQHc/edit?usp=sharing", "Wednesday, December 16th 2026, 4:00:00 pm +02:00", ""],
+    ["1gb2ryf6fer", "Socials Launch Posts", "", "", "1st pass", "[Christine Huoth]", "", "", ""],
+    ["868mrjgb5", "Launch Post #1", "1gb2ryf6fer", "Socials Launch Posts", "2nd pass", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?gid=1762795711#gid=1762795711", "Wednesday, December 16th 2026, 4:00:00 pm +02:00", "design, social"],
+    ["1gb2ryf6fa7", "Launch Post #2", "1gb2ryf6fer", "Socials Launch Posts", "scheduled", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?usp=sharing", "Wednesday, December 16th 2026, 10:00:00 pm +02:00", "design, social"],
+    ["1gb2ryf6fb5", "Launch Post #3", "1gb2ryf6fer", "Socials Launch Posts", "2nd pass", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?usp=sharing", "Thursday, December 17th 2026, 9:00:00 pm +02:00", "design, social"],
+    ["1gb2ryf6fbk", "Launch Post #4", "1gb2ryf6fer", "Socials Launch Posts", "2nd pass", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?usp=sharing", "Friday, December 18th 2026, 8:00:00 pm +02:00", "design, social"],
+    ["1gb2ryf6fbn", "Launch Post #5 (Media coverage placeholder)", "1gb2ryf6fer", "Socials Launch Posts", "1st pass", "[Christine Huoth]", "", "", "design, social"],
+    ["1gb2ryf6fbp", "Launch Post #6", "1gb2ryf6fer", "Socials Launch Posts", "1st pass", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?usp=sharing", "Wednesday, January 6th 2027, 8:00:00 pm +02:00", "design, social"],
+    ["1gb2ryf6fbw", "Launch Post #7 – Reliability w/ Animation Video", "1gb2ryf6fer", "Socials Launch Posts", "assigned", "[Christine Huoth]", "https://docs.google.com/spreadsheets/d/17S_zv7k6HSeXqQpUxfjKufOCTRfDIxUCXjCmSNk6oCg/edit?usp=sharing", "Tuesday, January 19th 2027, 8:00:00 pm +02:00", "design, social"],
+    ["868mrjgbr", "LI Launch ads", "", "", "assigned", "[Christine Huoth]", "", "Friday, December 18th 2026", "advertising"],
+    ["868mxerpq", "Press Release – Wire Send", "", "", "assigned", "[David Benowitz]", "", "Wednesday, December 16th 2026, 4:00:00 pm +02:00", ""],
+    ["868mrjga7", "[Digital] - Executive Summary (Responder Station RoboSwap)", "", "", "workback timeline", "", "", "Tuesday, January 12th 2027", "sales assets"],
+    ["868mrjgac", "[Print] - Executive Summary (Responder Station RoboSwap)", "", "", "workback timeline", "", "", "Tuesday, January 12th 2027", "sales assets"],
+    ["868mrjgag", "Responder Station RoboSwap Safeguard 1-Pager", "", "", "workback timeline", "", "", "Tuesday, January 12th 2027", "sales assets"],
+    ["868mrjgaj", "Responder Station RoboSwap Sole Source Letter", "", "", "workback timeline", "", "", "", "sales assets"],
+    ["868mwh95p", "Sales deck update w/ a slide on RoboSwap", "", "", "workback timeline", "", "", "Tuesday, January 12th 2027", ""],
+    ["868m9kyr4", "Responder Station RoboSwap Swapping Animation", "", "", "in progress", "[Eugene Berezhnyi]", "", "Wednesday, December 16th 2026, 3:00:00 pm +02:00", ""]
+  ]
+};
+
+/* ========================================================================= */
+const STORE_KEY = 'brincReleasePlan.data.v2';
+const EDIT_KEY = 'brincReleasePlan.edits.v2';
+const PREFS_KEY = 'brincReleasePlan.prefs.v3';
+const CHECK_KEY = 'brincReleasePlan.checklist.v1';
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+const ICON_EXT = '<svg class="ext" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M8 5H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/></svg>';
+const ICON_CARET = '<svg class="caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+const ICON_CHEV = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
+const ICON_TICK = '<svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-checkbox__tick"><path d="M10.1811 16C9.9685 16 9.82677 15.9291 9.68504 15.7874L6.2126 12.2441C5.92913 11.9606 5.92913 11.5354 6.2126 11.252C6.49606 10.9685 6.92126 10.9685 7.20472 11.252L10.1811 14.2283L17.1968 7.2126C17.4803 6.92913 17.9055 6.92913 18.189 7.2126C18.4724 7.49606 18.4724 7.92126 18.189 8.20472L10.748 15.7874C10.6063 15.8583 10.3937 16 10.1811 16Z" fill="currentColor"></path></svg>';
+const ICON_FGLYPH = '<span class="brinc-filter__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-filter__mark brinc-filter__mark--add"><path d="M12 1V23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M1 12H23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="brinc-filter__mark brinc-filter__mark--drop"><path d="M1 1L23 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M23 1L1 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>';
+const checkbox = (attrs, label, cls) => `<label class="brinc-checkbox${cls ? ' ' + cls : ''}"><span class="brinc-checkbox__control"><input type="checkbox" class="brinc-checkbox__field" ${attrs}>${ICON_TICK}</span><span class="brinc-checkbox__label">${label}</span></label>`;
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6A17.3 17.3 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
+const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="m14.5 5.5 3 3"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>';
+
+const prefs = Object.assign({ tz: CONFIG.zones[0].id, view: 'timeline', hobroOpen: false, hiddenCols: ['clickup'] }, store.get(PREFS_KEY) || {});
+if (!Array.isArray(prefs.hiddenCols)) prefs.hiddenCols = ['clickup'];
+const savePrefs = () => store.set(PREFS_KEY, prefs);
+let dataset = null;
+let tasks = [];
+let edits = store.get(EDIT_KEY) || {};
+const filt = { q: '', day: 'all', status: 'all', team: 'all', person: 'all', type: 'all', hide: false, wfAll: false };
+let sort = { key: 'time', dir: 1 };
+
+/* People */
+const PEOPLE = [];
+CONFIG.teams.forEach(t => t.people.forEach(([name, ...aliases]) => PEOPLE.push({ name, team: t.key, aliases: [name.toLowerCase(), ...aliases.map(a => a.toLowerCase())] })));
+const personByName = n => PEOPLE.find(p => p.name === n);
+function matchPerson(v) {
+  const s = String(v || '').replace(/[\[\]"]/g, '').split(',')[0].trim().toLowerCase();
+  if (!s) return null;
+  return PEOPLE.find(p => p.aliases.includes(s)) || PEOPLE.find(p => p.aliases.some(a => a.length > 2 && s.startsWith(a + ' '))) || PEOPLE.find(p => s.split(' ')[0] === p.name.toLowerCase().split(' ')[0] && p.name.indexOf(' ') < 0) || null;
+}
+const teamOf = key => CONFIG.teams.find(t => t.key === key);
+function teamBadge(key) {
+  const t = teamOf(key);
+  return t ? `<span class="brinc-badge brinc-badge--solid team ${t.css}">${esc(t.label.toUpperCase())}</span>` : `<span class="brinc-badge brinc-badge--solid team none">NO TEAM</span>`;
+}
+
+/* ---------------- Time zone helpers ---------------- */
+const fmtCache = {};
+function partsFmt(tz) { return fmtCache[tz] || (fmtCache[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })); }
+function partsIn(ts, tz) {
+  const o = {}; for (const p of partsFmt(tz).formatToParts(new Date(ts))) o[p.type] = p.value;
+  let h = +o.hour; if (h === 24) h = 0;
+  return { y: +o.year, m: +o.month, d: +o.day, h, mi: +o.minute, s: +o.second };
+}
+function tzOffset(ts, tz) { const p = partsIn(ts, tz); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(ts / 1000) * 1000; }
+function zonedToUtc(w, tz) {
+  const guess = Date.UTC(w.y, w.m - 1, w.d, w.h || 0, w.mi || 0);
+  const off = tzOffset(guess, tz); let ts = guess - off; const off2 = tzOffset(ts, tz);
+  if (off2 !== off) ts = guess - off2; return ts;
+}
+const zoneById = id => CONFIG.zones.find(z => z.id === id) || CONFIG.zones[0];
+const altZone = id => id === CONFIG.zones[0].id ? CONFIG.zones[1] : CONFIG.zones[0];
+const pad = n => String(n).padStart(2, '0');
+function fmtHM(h, mi) { const ap = h < 12 ? 'AM' : 'PM'; return (h % 12 || 12) + ':' + pad(mi) + ' ' + ap; }
+function fmtTime(ts, tz) { const p = partsIn(ts, tz); return fmtHM(p.h, p.mi); }
+const dayKeyOf = p => p.y + '-' + pad(p.m) + '-' + pad(p.d);
+function dayLabel(key, style) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'UTC' }, style || { weekday: 'long', month: 'long', day: 'numeric' })).format(new Date(Date.UTC(y, m - 1, d, 12)));
+}
+const shortDay = key => dayLabel(key, { weekday: 'short', month: 'short', day: 'numeric' });
+
+/* ---------------- Date parsing ---------------- */
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function wallFromTs(ts, tz) { const p = partsIn(ts, tz); return { y: p.y, m: p.m, d: p.d, h: p.h, mi: p.mi, hasTime: !(p.h === 0 && p.mi === 0) }; }
+function parseClock(s) {
+  if (!s) return null;
+  const m = String(s).trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2}(?:\.\d+)?)?\s*(a\.?m\.?|p\.?m\.?)?/i);
+  if (!m || (!m[2] && !m[3])) return null;
+  let h = +m[1]; const mi = m[2] ? +m[2] : 0; const ap = m[3] ? m[3][0].toLowerCase() : null;
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  if (h > 23 || mi > 59) return null;
+  return { h, mi };
+}
+function mk(y, m, d, rest) {
+  if (!(y > 1900 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  const t = parseClock(rest);
+  return { y, m, d, h: t ? t.h : 0, mi: t ? t.mi : 0, hasTime: !!t };
+}
+function fromNumber(n, srcTz) {
+  if (n > 1e11) return wallFromTs(n, srcTz);
+  if (n > 1e9) return wallFromTs(n * 1000, srcTz);
+  if (n > 20000 && n < 80000) {
+    const days = Math.floor(n); const mins = Math.round((n - days) * 1440);
+    const dt = new Date(Date.UTC(1899, 11, 30) + days * 864e5);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), h: Math.floor(mins / 60) % 24, mi: mins % 60, hasTime: mins > 0 };
+  }
+  return null;
+}
+function parseWall(v, order, srcTz) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return fromNumber(v, srcTz);
+  let s = String(v).trim(); if (!s) return null;
+  if (/^\d+(\.\d+)?$/.test(s)) return fromNumber(Number(s), srcTz);
+  if (/^\d{4}-\d{2}-\d{2}T.+(Z|[+-]\d{2}:?\d{2})$/.test(s)) { const t = Date.parse(s); if (!isNaN(t)) return wallFromTs(t, srcTz); }
+  s = s.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s*/i, '').replace(/(\d+)(st|nd|rd|th)\b/gi, '$1').replace(/\s*(gmt|utc)?\s*[+-]\d{2}:?\d{2}$/i, '').replace(/\s+at\s+/i, ' ').trim();
+  let m;
+  if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T,]+(.+))?$/))) return mk(+m[1], +m[2], +m[3], m[4]);
+  if ((m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?:[ ,T]+(.+))?$/))) {
+    const a = +m[1], b = +m[2]; let y = +m[3]; if (y < 100) y += 2000;
+    const dmy = order === 'DMY' || a > 12; return mk(y, dmy ? b : a, dmy ? a : b, m[4]);
+  }
+  if ((m = s.match(/^([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?:[ ,]+(.+))?$/i)) && MONTHS[m[1].slice(0, 3).toLowerCase()]) return mk(+m[3], MONTHS[m[1].slice(0, 3).toLowerCase()], +m[2], m[4]);
+  if ((m = s.match(/^(\d{1,2})\s+([a-z]{3,})\.?,?\s+(\d{4})(?:[ ,]+(.+))?$/i)) && MONTHS[m[2].slice(0, 3).toLowerCase()]) return mk(+m[3], MONTHS[m[2].slice(0, 3).toLowerCase()], +m[1], m[4]);
+  const t = Date.parse(s);
+  if (!isNaN(t)) { const dt = new Date(t); return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), h: dt.getHours(), mi: dt.getMinutes(), hasTime: !!(dt.getHours() || dt.getMinutes()) }; }
+  return null;
+}
+function parseTimeCell(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number' || /^\d*\.\d+$/.test(String(v).trim())) { const n = Number(v); if (n >= 0 && n < 1) { const mins = Math.round(n * 1440); return { h: Math.floor(mins / 60) % 24, mi: mins % 60 }; } }
+  const s = String(v).trim(); const tail = s.match(/(\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)\s*$/i);
+  return parseClock(tail ? tail[1] : s);
+}
+function detectOrder(rows, col) {
+  if (col < 0) return 'MDY';
+  for (const r of rows) { const m = String(r[col] == null ? '' : r[col]).match(/^\s*(?:[a-z]+,?\s*)?(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}/i); if (m) { if (+m[1] > 12) return 'DMY'; if (+m[2] > 12) return 'MDY'; } }
+  return 'MDY';
+}
+
+/* ---------------- File reading ---------------- */
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const first = text.split(/\r?\n/, 1)[0] || '';
+  const delim = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.includes('\t') && !first.includes(',') ? '\t' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+function cellToPlain(v) {
+  if (v instanceof Date) {
+    if (isNaN(v)) return '';
+    const s = v.getFullYear() + '-' + pad(v.getMonth() + 1) + '-' + pad(v.getDate());
+    if (v.getFullYear() < 1901) return pad(v.getHours()) + ':' + pad(v.getMinutes());
+    return (v.getHours() || v.getMinutes()) ? s + ' ' + pad(v.getHours()) + ':' + pad(v.getMinutes()) : s;
+  }
+  return v == null ? '' : v;
+}
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const isCsv = /\.(csv|tsv|txt)$/i.test(file.name);
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('Could not read the file.'));
+    fr.onload = () => {
+      try {
+        let grid;
+        if (isCsv) grid = parseCSV(String(fr.result));
+        else {
+          if (typeof XLSX === 'undefined') throw new Error('The Excel reader did not load (no internet?). Export as CSV from ClickUp and upload that instead.');
+          const wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, blankrows: false }).map(r => r.map(cellToPlain));
+        }
+        if (!grid.length) throw new Error('The file is empty.');
+        let hi = grid.findIndex(r => r.some(c => ['task name', 'name', 'task'].includes(norm(c))));
+        if (hi < 0) hi = 0;
+        const headers = grid[hi].map(h => String(h).trim());
+        const rows = grid.slice(hi + 1).filter(r => r.some(c => String(c).trim() !== ''));
+        resolve({ headers, rows });
+      } catch (e) { reject(e); }
+    };
+    if (isCsv) fr.readAsText(file); else fr.readAsArrayBuffer(file);
+  });
+}
+
+/* ---------------- Column mapping ---------------- */
+function autoMap(headers) {
+  const nh = headers.map(norm); const used = new Set(); const map = {};
+  for (const f of FIELDS) for (const syn of f.exact) { const i = nh.findIndex((h, j) => h === syn && !used.has(j)); if (i >= 0) { map[f.key] = i; used.add(i); break; } }
+  for (const f of FIELDS) { if (map[f.key] != null) continue; for (const syn of f.contains) { const i = nh.findIndex((h, j) => h.includes(syn) && !used.has(j)); if (i >= 0) { map[f.key] = i; used.add(i); break; } } }
+  for (const f of FIELDS) if (map[f.key] == null) map[f.key] = -1;
+  return map;
+}
+
+/* ---------------- Statuses ---------------- */
+const STATUS = Object.fromEntries(CONFIG.statuses.map(s => [s.key, s]));
+const ORDER = ['published', 'ready', 'brinc_review', 'hobro_revisions', 'hobro_progress', 'brinc_progress', 'not_started', 'on_hold'];
+const scVar = k => `var(--s-${STATUS[k] ? k : 'other'})`;
+const clean = s => norm(s).replace(/[-–—]/g, ' ').replace(/\s+/g, ' ');
+function statusFromText(v) {
+  const n = clean(v); if (!n) return null;
+  for (const s of CONFIG.statuses) if (clean(s.label) === n) return s.key;
+  if (/publish|live|released/.test(n)) return 'published';
+  if (/hold|block|pause/.test(n)) return 'on_hold';
+  if (/revision|changes/.test(n)) return 'hobro_revisions';
+  if (/ready|approved/.test(n)) return 'ready';
+  if (/review/.test(n)) return 'brinc_review';
+  if (/brinc/.test(n) && /progress/.test(n)) return 'brinc_progress';
+  if (/progress|working/.test(n)) return 'hobro_progress';
+  if (/not started|to do|todo|backlog/.test(n)) return 'not_started';
+  return null;
+}
+function statusFromClickUp(raw, team) {
+  const v = CONFIG.clickupStatusMap[norm(raw)];
+  if (v === 'progress') return team === 'BRINC' ? 'brinc_progress' : 'hobro_progress';
+  return v || statusFromText(raw) || 'not_started';
+}
+
+/* ---------------- Sources ---------------- */
+function sourceKind(url) {
+  let h = '', p = '';
+  try { const u = new URL(url); h = u.hostname.replace(/^www\./, ''); p = u.pathname; } catch (e) { return { label: 'Link', color: 'var(--color-neutral-600)' }; }
+  if (/figma\.com$/.test(h)) return { label: 'Figma', color: 'var(--color-brand-blue)' };
+  if (/frame\.io$|f\.io$/.test(h)) return { label: 'Frame.io', color: 'var(--color-tertiary-teal)' };
+  if (h === 'docs.google.com') {
+    if (p.startsWith('/spreadsheets')) return { label: 'Google Sheet', color: 'var(--color-tertiary-green)' };
+    if (p.startsWith('/presentation')) return { label: 'Google Slides', color: 'var(--color-tertiary-amber)' };
+    if (p.startsWith('/forms')) return { label: 'Google Form', color: 'var(--color-tertiary-petrol)' };
+    return { label: 'Google Doc', color: 'var(--color-tertiary-sky)' };
+  }
+  if (h === 'drive.google.com') return { label: 'Google Drive', color: 'var(--color-brand-green)' };
+  if (/dropbox\.com$/.test(h)) return { label: 'Dropbox', color: 'var(--color-tertiary-sky)' };
+  if (/loom\.com$/.test(h)) return { label: 'Loom', color: 'var(--color-tertiary-teal)' };
+  if (/youtube\.com$|youtu\.be$/.test(h)) return { label: 'YouTube', color: 'var(--color-tertiary-red)' };
+  if (/vimeo\.com$/.test(h)) return { label: 'Vimeo', color: 'var(--color-tertiary-sky)' };
+  if (/wistia\.(com|net)$/.test(h)) return { label: 'Wistia', color: 'var(--color-tertiary-sky)' };
+  if (/notion\.(so|site)$/.test(h)) return { label: 'Notion', color: 'var(--color-body-primary)' };
+  if (/canva\.com$/.test(h)) return { label: 'Canva', color: 'var(--color-tertiary-teal)' };
+  if (/clickup\.com$/.test(h)) return { label: 'ClickUp', color: 'var(--color-tertiary-petrol)' };
+  if (/brincstaging\.com$/.test(h)) return { label: 'Staging', color: 'var(--color-neutral-600)' };
+  if (/brincdrones\.com$/.test(h)) return { label: 'Website', color: 'var(--color-brand-blue)' };
+  if (/slack\.com$/.test(h)) return { label: 'Slack', color: 'var(--color-tertiary-amber)' };
+  return { label: h.split('.').slice(-2, -1)[0] ? h.split('.').slice(-2, -1)[0].replace(/^./, c => c.toUpperCase()) : 'Link', color: 'var(--color-neutral-600)' };
+}
+const extractUrls = v => String(v || '').match(/https?:\/\/[^\s,;"'<>]+/g) || [];
+
+/* ---------------- Edits (saved in this browser) ---------------- */
+const saveEdits = () => { if (!store.set(EDIT_KEY, edits)) toast('This browser could not save the change. It will reset on reload.', true); };
+function editOf(key) { return edits[key] || (edits[key] = {}); }
+function setEdit(key, field, v, log, t) { const e = editOf(key); e[field] = { v, at: Date.now() }; saveEdits(); pushFields(key, [field], log, t); }
+const taskLabel = t => t ? (t.parent ? t.parent + ' › ' : '') + t.name : '';
+function pushFields(key, names, log, t) {
+  const e = editOf(key); const fields = {};
+  names.forEach(n => { fields[n] = e[n] === undefined ? null : e[n]; });
+  send({ op: 'fields', key, fields, task: taskLabel(t), log: log || '' });
+}
+
+/* ---------------- Shared storage (Google Sheet) ----------------
+   Task edits, uploads and the go-live checklist are saved to the sheet and
+   read back by everyone. Filters, time zone and hidden columns stay per browser. */
+const OUTBOX_KEY = 'brincReleasePlan.outbox.v1';
+const NAME_KEY = 'brincReleasePlan.name.v1';
+const REV_KEY = 'brincReleasePlan.rev.v1';
+const MIGRATED_KEY = 'brincReleasePlan.migrated.v1';
+const SYNC = !!CONFIG.syncUrl;
+let outbox = store.get(OUTBOX_KEY) || [];
+let sending = false, remoteRev = store.get(REV_KEY) || 0, syncState = SYNC ? 'loading' : 'local', deferred = null, lastSync = 0;
+/* A name, not a link or an address: the prompt opens in the middle of adding a link, so a pasted URL is the likely slip. */
+const validName = v => !!v && !/(https?:|:\/\/|www\.|\/|@)/i.test(v);
+const userName = () => { const v = String(store.get(NAME_KEY) || ''); return validName(v) ? v : ''; };
+function syncText() {
+  return {
+    local: 'Not connected: changes stay in this browser',
+    loading: 'Connecting to the shared plan…',
+    ok: 'Shared with the team' + (lastSync ? ' · synced ' + fmtTime(lastSync, prefs.tz) + ' ' + zoneById(prefs.tz).short : ''),
+    saving: 'Saving…',
+    error: 'Offline: your changes will sync when the connection is back'
+  }[syncState];
+}
+function setSync(s) { syncState = s; const el = $('#syncNote'); if (el) { el.textContent = syncText(); el.className = 'sync ' + s; } }
+async function apiGet(params) { const r = await fetch(CONFIG.syncUrl + '?' + new URLSearchParams(params || {}), { cache: 'no-store' }); return r.json(); }
+async function apiPost(body) { const r = await fetch(CONFIG.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return r.json(); }
+function send(op) {
+  if (!SYNC) return;
+  op.user = userName() || 'Someone';
+  outbox.push(op); store.set(OUTBOX_KEY, outbox); flush();
+}
+async function flush() {
+  if (sending || !outbox.length) return;
+  sending = true; setSync('saving');
+  try {
+    const r = await apiPost(outbox[0]);
+    outbox.shift(); store.set(OUTBOX_KEY, outbox);
+    if (!r.ok) toast(r.error === 'wrong-password' ? 'Wrong password: the upload was not shared with the team.' : 'The shared sheet refused a change (' + r.error + ').', true);
+    else if (!outbox.length) applyRemote(r);
+    sending = false;
+    if (outbox.length) flush(); else setSync('ok');
+  } catch (e) { sending = false; setSync('error'); setTimeout(flush, 8000); }
+}
+const busy = () => !!(menuEl || document.querySelector('dialog[open]') || outbox.length || sending);
+function applyRemote(s) {
+  if (!s || !s.ok) return;
+  lastSync = Date.now();
+  if (s.unchanged) { setSync('ok'); return; }
+  if (busy()) { deferred = s; return; }
+  deferred = null; remoteRev = s.rev || 0; store.set(REV_KEY, remoteRev);
+  edits = s.edits || {}; store.set(EDIT_KEY, edits);
+  store.set(CHECK_KEY, s.checklist || {});
+  const y = window.scrollY;
+  if (s.dataset && s.dataset.headers && s.dataset.rows) setDataset(s.dataset, true); else loadSnapshot();
+  window.scrollTo(0, y);
+  setSync('ok');
+}
+async function poll() {
+  if (!SYNC || document.hidden || sending) return;
+  if (deferred) { if (!busy()) applyRemote(deferred); return; }
+  try { applyRemote(await apiGet({ since: remoteRev })); } catch (e) { setSync('error'); }
+}
+/* Edits made in this browser before sharing was switched on go up once. */
+function migrateLocal() {
+  if (!SYNC || store.get(MIGRATED_KEY)) return;
+  store.set(MIGRATED_KEY, true);
+  if (store.get(REV_KEY)) return;
+  Object.keys(edits).forEach(key => {
+    const fields = edits[key]; if (!fields || !Object.keys(fields).length) return;
+    const t = tasks.find(x => x.key === key);
+    send({ op: 'fields', key, fields, task: taskLabel(t), log: 'Edits made in one browser before sharing was switched on' });
+  });
+}
+
+/* Name: asked once, before the first change */
+let nameCb = null;
+function withName(fn) {
+  if (!SYNC || userName()) return fn();
+  nameCb = fn; $('#nameInput').value = ''; $('#nameErr').hidden = true; $('#nameDlg').showModal(); $('#nameInput').focus();
+}
+$('#nameForm').onsubmit = e => {
+  e.preventDefault(); const v = $('#nameInput').value.trim(); if (!v) return;
+  if (!validName(v)) { $('#nameErr').hidden = false; $('#nameInput').select(); return; }
+  store.set(NAME_KEY, v.slice(0, 60)); const cb = nameCb; nameCb = null; $('#nameDlg').close();
+  if (cb) cb(); else toast('Name saved.');
+};
+$('#nameDlg').addEventListener('close', () => { nameCb = null; });
+
+/* Password: checked by the sheet, never stored in this page */
+let pwCb = null, pwPicker = false, uploadPw = '';
+function askPassword(reason, fn, picker) {
+  if (!SYNC) { toast('This needs the connection to the shared plan.', true); return; }
+  withName(() => {
+    pwCb = fn; pwPicker = !!picker;
+    $('#pwReason').textContent = reason; $('#pwInput').value = ''; $('#pwErr').hidden = true;
+    $('#pwField').hidden = false; $('#pwOk').hidden = true; $('#pwGo').hidden = false; $('#pwPick').hidden = true;
+    $('#pwDlg').showModal(); $('#pwInput').focus();
+  });
+}
+$('#pwForm').onsubmit = async e => {
+  e.preventDefault(); const pw = $('#pwInput').value; const go = $('#pwGo');
+  go.disabled = true; go.textContent = 'Checking…';
+  try {
+    const r = await apiPost({ op: 'auth', password: pw });
+    if (!r.ok) { $('#pwErr').hidden = false; $('#pwInput').select(); }
+    else if (pwPicker) { uploadPw = pw; $('#pwField').hidden = true; $('#pwOk').hidden = false; go.hidden = true; $('#pwPick').hidden = false; $('#pwPick').focus(); }
+    else { const cb = pwCb; pwCb = null; $('#pwDlg').close(); if (cb) cb(pw); }
+  } catch (err) { toast('Could not reach the shared plan. Try again.', true); }
+  go.disabled = false; go.textContent = 'Continue';
+};
+$('#pwPick').onclick = () => { $('#pwDlg').close(); $('#fileInput').click(); };
+
+/* Change log */
+let logRows = [];
+async function openLog() {
+  $('#logMe').textContent = userName() ? 'You appear in the log as ' + userName() + '.' : '';
+  $('#logRename').hidden = !SYNC;
+  $('#logDlg').showModal();
+  if (!SYNC) { $('#logBody').innerHTML = '<div class="empty-msg">The log needs the connection to the shared plan.</div>'; $('#logCount').textContent = ''; return; }
+  $('#logBody').innerHTML = '<div class="empty-msg">Loading the log…</div>';
+  try { const r = await apiGet({ log: 1 }); logRows = r.log || []; renderLog(); }
+  catch (e) { $('#logBody').innerHTML = '<div class="empty-msg">Could not load the log. Try again in a moment.</div>'; }
+}
+function renderLog() {
+  const q = $('#logQ').value.trim().toLowerCase(); const z = zoneById(prefs.tz);
+  const rows = logRows.filter(r => !q || [r.user, r.task, r.text].join(' ').toLowerCase().includes(q));
+  $('#logCount').textContent = rows.length + ' change' + (rows.length === 1 ? '' : 's');
+  $('#logBody').innerHTML = rows.length
+    ? `<table class="log"><thead><tr><th>When (${esc(z.short)})</th><th>Who</th><th>Task</th><th>Change</th></tr></thead><tbody>${rows.map(r => `<tr><td class="when">${esc(shortDay(dayKeyOf(partsIn(r.at, z.id))))}, ${esc(fmtTime(r.at, z.id))}</td><td>${esc(r.user)}</td><td class="nm">${esc(r.task || '-')}</td><td>${esc(r.text)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty-msg">No changes yet.</div>';
+}
+$('#logBtn').onclick = openLog;
+$('#logQ').oninput = renderLog;
+$('#logRename').onclick = () => { $('#logDlg').close(); store.del(NAME_KEY); withName(() => toast('Name saved.')); };
+function pick(fileVal, edit, uploadedAt) {
+  if (edit && (!fileVal || edit.at >= (uploadedAt || 0))) return { v: edit.v, edited: true };
+  return { v: fileVal, edited: false };
+}
+
+/* ---------------- Build tasks ---------------- */
+function buildTasks(ds) {
+  const g = (row, key) => { const i = ds.mapping[key]; return i != null && i >= 0 ? row[i] : ''; };
+  const order = ds.dateOrder === 'auto' ? detectOrder(ds.rows, ds.mapping.publishAt) : ds.dateOrder;
+  const srcTz = ds.srcTz || CONFIG.sourceTimeZone;
+  const parentIds = new Set(ds.rows.map(r => String(g(r, 'parentId') || '').trim()).filter(Boolean));
+  const parentNames = new Set(ds.rows.map(r => norm(g(r, 'parentName'))).filter(Boolean));
+  const out = [];
+  ds.rows.forEach(row => {
+    const name = String(g(row, 'name') || '').trim(); if (!name) return;
+    const id = String(g(row, 'id') || '').trim().replace(/^#/, '');
+    let w = parseWall(g(row, 'publishAt'), order, srcTz);
+    const tcell = parseTimeCell(g(row, 'publishTime'));
+    if (w && tcell) { w.h = tcell.h; w.mi = tcell.mi; w.hasTime = true; }
+    // A parent task with subtasks and no date of its own is a container: skip it.
+    if (!w && ((id && parentIds.has(id)) || parentNames.has(norm(name)))) return;
+    const parent = String(g(row, 'parentName') || '').trim();
+    const key = id || norm(parent + ' > ' + name);
+    const e = edits[key] || {};
+    let url = String(g(row, 'url') || '').trim();
+    if (!/^https?:\/\//i.test(url)) url = id ? CONFIG.taskUrlBase + encodeURIComponent(id) : CONFIG.clickupListUrl;
+    const rawStatus = String(g(row, 'clickupStatus') || '').trim();
+    const filePerson = matchPerson(g(row, 'executor'));
+    const fileExec = filePerson ? filePerson.name : String(g(row, 'executor') || '').replace(/[\[\]"]/g, '').trim();
+    const executor = pick(fileExec, e.executor, ds.uploadedAt);
+    const execPerson = personByName(executor.v);
+    const fileTeamRaw = String(g(row, 'team') || '').toLowerCase();
+    const fileTeam = fileTeamRaw.includes('hobro') ? 'Hobro' : fileTeamRaw.includes('brinc') ? 'BRINC' : '';
+    let team = pick(fileTeam, e.team, ds.uploadedAt);
+    if (!team.v && execPerson) team = { v: execPerson.team, edited: false };
+    const relFile = statusFromText(g(row, 'releaseStatus'));
+    const status = pick(relFile, e.status, ds.uploadedAt);
+    const statusKey = status.v || statusFromClickUp(rawStatus, team.v);
+    const fileUrls = [...extractUrls(g(row, 'sources')), ...extractUrls(g(row, 'sources2'))];
+    const removed = new Set((e.removedSources || []));
+    const added = (e.sources || []).map(s => s.url);
+    const sources = [...new Set([...fileUrls, ...added])].filter(u => !removed.has(u)).map(u => ({ url: u, manual: added.includes(u) && !fileUrls.includes(u) }));
+    const tags = String(g(row, 'type') || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+    const typeTag = tags.find(t => !/^design$/i.test(t)) || tags[0] || '';
+    let ts = w && w.hasTime ? zonedToUtc(w, srcTz) : null, dateOnly = w && !w.hasTime ? dayKeyOf(w) : null;
+    const pe = e.publishAt;
+    if (pe && pe.v != null && (!w || pe.at >= (ds.uploadedAt || 0))) { ts = pe.v; dateOnly = null; w = Object.assign(wallFromTs(pe.v, srcTz), { hasTime: true }); }
+    out.push({
+      key, id, name, parent, url, rawStatus,
+      status: STATUS[statusKey] ? statusKey : 'not_started', statusEdited: status.edited,
+      executor: executor.v || '', team: team.v || '',
+      w, ts, dateOnly,
+      type: typeTag ? typeTag.replace(/^./, c => c.toUpperCase()) : '',
+      sources, notes: String(g(row, 'notes') || '').trim(), wf: e.wf || {}
+    });
+  });
+  return out;
+}
+
+/* ---------------- Derived ---------------- */
+const isPublished = t => t.status === 'published';
+const isLate = (t, now) => t.ts != null && t.ts < now && !isPublished(t) && t.status !== 'on_hold';
+const needsInfo = t => (t.ts == null && !t.dateOnly) || !t.executor;
+function placement(t, tz) {
+  if (t.ts != null) { const p = partsIn(t.ts, tz); return { day: dayKeyOf(p), hour: p.h }; }
+  if (t.dateOnly) return { day: t.dateOnly, hour: null };
+  return { day: null, hour: null };
+}
+function releaseTs() { const [y, m, d] = CONFIG.release.date.split('-').map(Number); const [h, mi] = CONFIG.release.time.split(':').map(Number); return zonedToUtc({ y, m, d, h, mi }, CONFIG.release.tz); }
+function applyFilters(list, skip) {
+  const q = filt.q.trim().toLowerCase(); const now = Date.now();
+  return list.filter(t => {
+    if (filt.hide && isPublished(t)) return false;
+    if (skip !== 'status' && filt.status !== 'all') {
+      if (filt.status === 'late') { if (!isLate(t, now)) return false; }
+      else if (filt.status === 'needs') { if (!needsInfo(t)) return false; }
+      else if (filt.status === 'progress') { if (!['hobro_progress', 'brinc_progress', 'hobro_revisions', 'not_started'].includes(t.status)) return false; }
+      else if (t.status !== filt.status) return false;
+    }
+    if (skip !== 'people') {
+      if (filt.team !== 'all' && (t.team || 'none') !== filt.team) return false;
+      if (filt.person !== 'all' && (t.executor || 'none') !== filt.person) return false;
+    }
+    if (filt.type !== 'all' && (t.type || 'none') !== filt.type) return false;
+    if (filt.day !== 'all') { const d = placement(t, prefs.tz).day || 'none'; if (d !== filt.day) return false; }
+    if (q && ![t.name, t.parent, t.type, t.executor, t.team, STATUS[t.status].label, t.rawStatus].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function relTime(ms) { const m = Math.round(Math.abs(ms) / 60000); const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi}m`; }
+
+/* ---------------- Render: pieces ---------------- */
+function statusPill(t, editable) {
+  const s = STATUS[t.status];
+  const inner = `<span class="brinc-tag__dot" aria-hidden="true"></span>${esc(s.label)}${editable ? ICON_CARET : ''}`;
+  return editable ? `<button type="button" class="brinc-tag pill" style="--sc:${scVar(t.status)}" data-act="status" data-key="${esc(t.key)}" title="Change release status">${inner}</button>`
+    : `<span class="brinc-tag pill" style="--sc:${scVar(t.status)}">${inner}</span>`;
+}
+function whoBlock(t, editable) {
+  const inner = t.executor ? `${teamBadge(t.team)}<span>${esc(t.executor)}</span>` : (t.team ? `${teamBadge(t.team)}<span class="muted">No executor</span>` : `<span>Set executor</span>`);
+  const cls = t.executor ? 'who' : 'who empty';
+  return editable ? `<button type="button" class="edit ${cls}" data-act="executor" data-key="${esc(t.key)}" title="Change executor">${inner}${ICON_CARET}</button>` : `<span class="${cls}">${inner}</span>`;
+}
+function sourcesBlock(t, withAdd) {
+  const chips = t.sources.map(s => { const k = sourceKind(s.url); return `<span class="src-item"><a class="src typo-body-14" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.url)}"><i style="background:${k.color}"></i>${esc(k.label)}</a><button type="button" class="src-x" data-act="rmsrc" data-key="${esc(t.key)}" data-url="${esc(s.url)}" title="Remove link" aria-label="Remove ${esc(k.label)} link">×</button></span>`; }).join('');
+  const add = withAdd ? `<button type="button" class="add typo-body-14" data-act="addsrc" data-key="${esc(t.key)}">+ Link</button>` : '';
+  return chips || add ? `<span class="src-wrap">${chips}${add}</span>` : '';
+}
+function taskName(t) {
+  return `${t.parent ? `<span class="parent typo-body-14">${esc(t.parent)}</span>` : ''}<a href="${esc(t.url)}" target="_blank" rel="noopener" title="Open in ClickUp">${esc(t.name)}${ICON_EXT}</a>`;
+}
+
+function renderHeader() {
+  $('#releaseName').textContent = CONFIG.releaseName;
+  $('#listLink').href = CONFIG.clickupListUrl;
+  const z = zoneById(prefs.tz);
+  const bits = [];
+  if (dataset.snapshot) bits.push(`<span class="flag typo-body-14">${esc(dataset.fileName)} · upload an export to refresh</span>`);
+  else {
+    bits.push(`<span>Source: <b>${esc(dataset.fileName)}</b></span>`);
+    if (dataset.uploadedAt) { bits.push('<span class="sep"></span>'); bits.push(`<span>Updated ${esc(shortDay(dayKeyOf(partsIn(dataset.uploadedAt, z.id))))}, ${esc(fmtTime(dataset.uploadedAt, z.id))} ${esc(z.short)}</span>`); }
+  }
+  bits.push('<span class="sep"></span>'); bits.push(`<span>${tasks.length} tasks</span>`);
+  bits.push('<span class="sep"></span>'); bits.push(`<span id="syncNote" class="sync ${syncState}">${esc(syncText())}</span>`);
+  $('#sourceLine').innerHTML = bits.join('');
+}
+function renderStrip() {
+  const z = zoneById(prefs.tz); const rts = releaseTs(); const p = partsIn(rts, z.id);
+  $('#releaseCard').innerHTML = `<span class="label typo-label-12">Release</span><span class="val typo-h5">${esc(dayLabel(dayKeyOf(p)))} · ${esc(fmtHM(p.h, p.mi))} ${esc(z.short)}</span>`;
+  const now = Date.now();
+  const timed = tasks.filter(t => t.ts != null && !isPublished(t)).sort((a, b) => a.ts - b.ts);
+  const late = tasks.filter(t => isLate(t, now)).length;
+  if (now < rts) {
+    const first = timed.find(t => t.ts >= rts) || timed[0];
+    $('#countCard').innerHTML = `<span class="label typo-label-12">Release starts in</span><span class="val typo-h5">${esc(relTime(rts - now))}</span>${first ? `<span class="alt typo-body-14">First item: ${esc(first.name)}</span>` : ''}`;
+  } else {
+    const next = timed.find(t => t.ts >= now);
+    $('#countCard').innerHTML = next
+      ? `<span class="label typo-label-12">Next up in ${esc(relTime(next.ts - now))}</span><span class="val typo-h5">${esc(fmtTime(next.ts, z.id))} ${esc(z.short)}</span><span class="alt typo-body-14">${esc(next.name)}${late ? ` · <span class="late-n">${late} late</span>` : ''}</span>`
+      : `<span class="label typo-label-12">Release</span><span class="val typo-h5">${late ? late + ' late' : 'Nothing scheduled next'}</span>`;
+  }
+  $('#tzSeg').innerHTML = CONFIG.zones.map(zz => `<button type="button" role="tab" class="brinc-tabs__tab" data-tz="${esc(zz.id)}" aria-selected="${zz.id === prefs.tz}" tabindex="${zz.id === prefs.tz ? 0 : -1}">${esc(zz.label)}</button>`).join('');
+}
+function renderProgress() {
+  const total = tasks.length; const counts = {}; tasks.forEach(t => { counts[t.status] = (counts[t.status] || 0) + 1; });
+  const pub = counts.published || 0; const pct = total ? Math.round(pub / total * 100) : 0;
+  const active = filt.status;
+  const segs = ORDER.filter(k => counts[k]).map(k => `<span class="${active === k ? 'on' : ''}" data-status="${k}" style="flex:${counts[k]};background:${scVar(k)}" title="${esc(STATUS[k].label)}: ${counts[k]}"></span>`).join('');
+  const legend = ORDER.filter(k => counts[k]).map(k => `<button type="button" class="typo-body-14" data-status="${k}" aria-pressed="${active === k}"><span class="sw" style="background:${scVar(k)}"></span>${esc(STATUS[k].label)} <b>${counts[k]}</b></button>`).join('');
+  const now = Date.now();
+  const late = tasks.filter(t => isLate(t, now)).length, needs = tasks.filter(needsInfo).length;
+  const inWork = tasks.filter(t => ['hobro_progress', 'brinc_progress', 'hobro_revisions', 'not_started'].includes(t.status));
+  const prog = inWork.length, hp = inWork.filter(t => t.team === 'Hobro').length, bp = inWork.filter(t => t.team === 'BRINC').length, np = prog - hp - bp;
+  const stat = (key, n, label, hint, warn) => `<button type="button" class="stat${warn ? ' warn' : ''}" data-status="${key}" aria-pressed="${active === key}"><span class="n typo-h4">${n}</span><span class="h typo-body-14"><b>${label}</b>${hint ? ' · ' + hint : ''}</span></button>`;
+  const rdy = counts.ready || 0, rpct = total ? Math.round(rdy / total * 100) : 0;
+  $('#progress').innerHTML = `
+    <div class="p-head"><div><div class="label typo-label-12">Ready to publish</div><div class="p-big"><span class="typo-h3">${rdy}</span><small class="typo-body-14">of ${total} tasks</small></div></div><div class="label typo-body-14">${rpct}% of the launch is ready to publish</div></div>
+    <div class="bar${active !== 'all' && STATUS[active] ? ' dim' : ''}" role="img" aria-label="Tasks by release status">${segs}</div>
+    <div class="legend">${legend}</div>
+    <div class="stats">
+      ${stat('ready', counts.ready || 0, 'Ready to publish', 'approved', false)}
+      ${stat('brinc_review', counts.brinc_review || 0, 'Waiting on BRINC', 'in review', false)}
+      ${stat('progress', prog, 'Still in work', `${hp} Hobro · ${bp} BRINC${np ? ` · ${np} no team` : ''}`, false)}
+      ${late ? stat('late', late, 'Late', 'time passed', true) : stat('needs', needs, 'Needs info', 'no date or executor', needs > 0)}
+    </div>`;
+}
+function renderPeople() {
+  const base = applyFilters(tasks, 'people');
+  const per = {}; const perTeam = {};
+  base.forEach(t => { const p = t.executor || 'none'; per[p] = (per[p] || 0) + 1; const tm = t.team || 'none'; perTeam[tm] = (perTeam[tm] || 0) + 1; });
+  const rows = CONFIG.teams.map(tm => {
+    const open = tm.open || (tm.key === 'Hobro' && prefs.hobroOpen) || (filt.person !== 'all' && personByName(filt.person) && personByName(filt.person).team === tm.key);
+    const people = tm.people.map(([n]) => `<button type="button" class="brinc-filter chip typo-body-14${per[n] ? '' : ' zero'}" data-person="${esc(n)}" aria-pressed="${filt.person === n}">${esc(n)} <span class="c">${per[n] || 0}</span>${ICON_FGLYPH}</button>`).join('');
+    const exp = tm.open ? '' : `<button type="button" class="expander typo-body-14" data-expand="${esc(tm.key)}" aria-expanded="${!!open}">${ICON_CHEV}${open ? 'Hide people' : `Show people (${tm.people.length})`}</button>`;
+    return `<div class="prow"><button type="button" class="brinc-filter chip typo-body-14" data-team="${esc(tm.key)}" aria-pressed="${filt.team === tm.key}">${teamBadge(tm.key)} <span class="c">${perTeam[tm.key] || 0}</span>${ICON_FGLYPH}</button>${open ? people : ''}${exp}</div>`;
+  });
+  const unknown = Object.keys(per).filter(n => n !== 'none' && !personByName(n));
+  const extra = (per.none || unknown.length) ? `<div class="prow"><span class="label typo-label-12" style="margin-right:4px">Other</span>${per.none ? `<button type="button" class="brinc-filter chip typo-body-14" data-person="none" aria-pressed="${filt.person === 'none'}">No executor <span class="c">${per.none}</span>${ICON_FGLYPH}</button>` : ''}${unknown.map(n => `<button type="button" class="brinc-filter chip typo-body-14" data-person="${esc(n)}" aria-pressed="${filt.person === n}">${esc(n)} <span class="c">${per[n]}</span>${ICON_FGLYPH}</button>`).join('')}</div>` : '';
+  $('#people').innerHTML = rows.join('') + extra + '<span class="count typo-body-14" id="countNote"></span>';
+}
+function fillSelect(sel, allLabel, opts, val) {
+  if (val !== 'all' && !opts.some(o => o.v === val)) val = 'all';
+  sel.innerHTML = `<option value="all">${esc(allLabel)}</option>` + opts.map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');
+  sel.value = val; sel.classList.toggle('active', val !== 'all'); return val;
+}
+function renderFilters() {
+  const days = new Map(); let none = 0;
+  tasks.forEach(t => { const d = placement(t, prefs.tz).day; if (d) days.set(d, (days.get(d) || 0) + 1); else none++; });
+  const dayOpts = [...days.keys()].sort().map(d => ({ v: d, l: `${shortDay(d)} (${days.get(d)})` }));
+  if (none) dayOpts.push({ v: 'none', l: `No date (${none})` });
+  filt.day = fillSelect($('#fDay'), 'All days', dayOpts, filt.day);
+  const stOpts = ORDER.filter(k => tasks.some(t => t.status === k)).map(k => ({ v: k, l: STATUS[k].label }));
+  stOpts.push({ v: 'progress', l: 'Still in work' }, { v: 'late', l: 'Late' }, { v: 'needs', l: 'Needs info' });
+  filt.status = fillSelect($('#fStatus'), 'All statuses', stOpts, filt.status);
+  const types = [...new Set(tasks.map(t => t.type || 'none'))].sort().map(v => ({ v, l: v === 'none' ? 'No type' : v }));
+  filt.type = fillSelect($('#fType'), 'All types', types, filt.type);
+  $('#fHide').checked = filt.hide;
+  const any = filt.q || filt.day !== 'all' || filt.status !== 'all' || filt.team !== 'all' || filt.person !== 'all' || filt.type !== 'all' || filt.hide;
+  $('#clearBtn').hidden = !any;
+  $$('#viewSeg button').forEach(b => { const on = b.dataset.view === prefs.view; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+}
+
+/* ---------------- Render: views ---------------- */
+function taskCard(t, z, now) {
+  const time = t.ts != null ? `<div class="t typo-h6" title="${esc(fmtTime(t.ts, altZone(z.id).id))} ${esc(altZone(z.id).short)}">${esc(fmtTime(t.ts, z.id))}${dateEditBtn(t)}</div>` : `<div class="t muted typo-body-14">${t.dateOnly ? 'Any time' : 'No date'}${dateEditBtn(t)}</div>`;
+  const meta = [];
+  if (t.type) meta.push(`<span>${esc(t.type)}</span>`);
+  const src = sourcesBlock(t, false); if (src) meta.push(src);
+  return `<article class="card task" style="--sc:${scVar(t.status)}">
+    ${time}
+    <div class="main"><div class="name typo-h6">${taskName(t)}</div>${meta.length ? `<div class="meta typo-body-14">${meta.join('')}</div>` : ''}</div>
+    <div class="right">${isLate(t, now) ? `<span class="late typo-label-12">Late by ${esc(relTime(now - t.ts))}</span>` : ''}${statusPill(t, true)}${whoBlock(t, true)}</div>
+  </article>`;
+}
+function renderTimeline(list) {
+  const z = zoneById(prefs.tz), az = altZone(prefs.tz), now = Date.now();
+  const nowP = partsIn(now, z.id), todayKey = dayKeyOf(nowP);
+  const days = new Map(); const nodate = [];
+  list.forEach(t => {
+    const p = placement(t, z.id); if (!p.day) { nodate.push(t); return; }
+    if (!days.has(p.day)) days.set(p.day, new Map());
+    const hk = p.hour == null ? 'any' : p.hour; const hours = days.get(p.day);
+    if (!hours.has(hk)) hours.set(hk, []); hours.get(hk).push(t);
+  });
+  let html = '';
+  [...days.keys()].sort().forEach(dk => {
+    const hours = days.get(dk); const all = [...hours.values()].flat(); const pub = all.filter(isPublished).length;
+    const isToday = dk === todayKey;
+    html += `<section class="day"><div class="day-head"><h2 class="typo-h4">${esc(dayLabel(dk))}</h2>${isToday ? '<span class="brinc-tag brinc-tag--info"><span class="brinc-tag__dot" aria-hidden="true"></span>Today</span>' : ''}<span class="meta typo-body-14">${all.length} task${all.length === 1 ? '' : 's'} · ${pub} published</span></div>`;
+    const keys = [...hours.keys()].sort((a, b) => (a === 'any') - (b === 'any') || a - b);
+    let nowShown = !isToday;
+    keys.forEach(hk => {
+      const items = hours.get(hk).sort((a, b) => (a.ts || 0) - (b.ts || 0) || a.name.localeCompare(b.name));
+      const line = `<div class="now-line typo-label-12">Now · ${esc(fmtHM(nowP.h, nowP.mi))}</div>`;
+      if (!nowShown && hk !== 'any' && hk > nowP.h) { html += line; nowShown = true; }
+      let label;
+      if (hk === 'any') label = `<div class="h typo-h6">Time not set</div>`;
+      else { const [yy, mm, dd] = dk.split('-').map(Number); const slot = zonedToUtc({ y: yy, m: mm, d: dd, h: hk, mi: 0 }, z.id); label = `<div class="h typo-h5">${esc(fmtHM(hk, 0))}</div><div class="h2 typo-body-14">${esc(fmtTime(slot, az.id))} ${esc(az.short)}</div>`; }
+      const cards = items.map(t => taskCard(t, z, now));
+      const isNowHour = isToday && hk === nowP.h;
+      if (isNowHour && !nowShown) { const at = items.findIndex(t => t.ts != null && t.ts > now); if (at < 0) cards.push(line); else cards.splice(at, 0, line); nowShown = true; }
+      html += `<div class="hour${isNowHour ? ' is-now' : ''}"><div class="hour-label">${label}</div><div class="items">${cards.join('')}</div></div>`;
+    });
+    if (!nowShown && keys.some(k => k !== 'any')) html += `<div class="now-line typo-label-12">Now · ${esc(fmtHM(nowP.h, nowP.mi))}</div>`;
+    html += `</section>`;
+  });
+  if (nodate.length) html += `<section class="day"><div class="day-head"><h2 class="typo-h4">No publication date</h2><span class="meta typo-body-14">${nodate.length} task${nodate.length === 1 ? '' : 's'}</span></div><div class="hour nohour"><div class="items">${nodate.map(t => taskCard(t, z, now)).join('')}</div></div></section>`;
+  return html || `<div class="card empty-msg">No tasks match these filters.</div>`;
+}
+const dateEditBtn = t => `<button type="button" class="date-edit" data-act="date" data-key="${esc(t.key)}" aria-label="Change publication date" title="Change publication date">${ICON_PENCIL}</button>`;
+const dateTd = (t, z, now) => `<td class="num"><div class="date-cell">${dateEditBtn(t)}<div>${whenCell(t, z, now)}</div></div></td>`;
+function whenCell(t, z, now) {
+  if (t.ts != null) { const p = partsIn(t.ts, z.id); return `${esc(fmtHM(p.h, p.mi))}<span class="d">${esc(shortDay(dayKeyOf(p)))}</span>${isLate(t, now) ? '<span class="late typo-label-12">Late</span>' : ''}`; }
+  if (t.dateOnly) return `<span class="muted">Any time</span><span class="d">${esc(shortDay(t.dateOnly))}</span>`;
+  return `<span class="muted">Not set</span>`;
+}
+const sortVal = (t, k) => k === 'time' ? (t.ts != null ? t.ts : t.dateOnly ? zonedToUtc(Object.assign({}, t.w, { h: 23, mi: 59 }), CONFIG.sourceTimeZone) : Infinity)
+  : k === 'status' ? ORDER.indexOf(t.status) : k === 'name' ? (t.parent + ' ' + t.name).toLowerCase() : String(t[k] || '~').toLowerCase();
+function sorted(list) { return list.slice().sort((a, b) => { const x = sortVal(a, sort.key), y = sortVal(b, sort.key); return (x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name)) * sort.dir; }); }
+function th(k, l, cls) { return `<th data-sort="${k}" class="${cls || ''}" aria-sort="${sort.key === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(l)}${sort.key === k ? `<span class="arr">${sort.dir > 0 ? '↑' : '↓'}</span>` : ''}</th>`; }
+/* Table columns. Add a column here and it shows up in the eye menu by itself. */
+const TABLE_COLS = [
+  { key: 'task',     label: 'Task', fixed: true, head: () => th('name', 'Task'), cell: t => `<td class="nm">${taskName(t)}</td>` },
+  { key: 'status',   label: 'Release status', head: () => th('status', 'Release status'), cell: t => `<td>${statusPill(t, true)}</td>` },
+  { key: 'team',     label: 'Assignee', head: () => th('team', 'Assignee'), cell: t => `<td><button type="button" class="edit" data-act="team" data-key="${esc(t.key)}" title="Change team">${teamBadge(t.team)}${ICON_CARET}</button></td>` },
+  { key: 'executor', label: 'Executor', head: () => th('executor', 'Executor'), cell: t => `<td><button type="button" class="edit ${t.executor ? 'who' : 'who empty'}" data-act="executor" data-key="${esc(t.key)}" title="Change executor"><span>${t.executor ? esc(t.executor) : 'Set executor'}</span>${ICON_CARET}</button></td>` },
+  { key: 'sources',  label: 'Sources', head: () => '<th>Sources</th>', cell: t => `<td>${sourcesBlock(t, true)}</td>` },
+  { key: 'clickup',  label: 'ClickUp status', head: () => th('rawStatus', 'ClickUp status'), cell: t => `<td><span class="cu">${esc(t.rawStatus)}</span></td>` },
+  { key: 'time',     label: 'Publication', head: z => th('time', `Publication (${z.short})`, 'num'), cell: (t, z, now) => dateTd(t, z, now) }
+];
+const colShown = c => c.fixed || !prefs.hiddenCols.includes(c.key);
+function renderTable(list) {
+  const z = zoneById(prefs.tz), now = Date.now(); const rows = sorted(list);
+  if (!rows.length) return `<div class="card empty-msg">No tasks match these filters.</div>`;
+  const cols = TABLE_COLS.filter(colShown);
+  const hidden = TABLE_COLS.length - cols.length;
+  const ctl = `<th class="col-ctl"><button type="button" class="col-btn" data-cols aria-haspopup="menu" aria-label="Show or hide columns" title="Show or hide columns">${ICON_EYE}${hidden ? `<span>${hidden} hidden</span>` : ''}</button></th>`;
+  return `<div class="card tbl-wrap"><table><thead><tr>${cols.map(c => c.head(z)).join('')}${ctl}</tr></thead><tbody>${rows.map(t => `<tr>${cols.map(c => c.cell(t, z, now)).join('')}<td class="col-ctl"></td></tr>`).join('')}</tbody></table></div>`;
+}
+function colsMenuHtml() {
+  const rows = TABLE_COLS.map(c => {
+    const on = colShown(c);
+    return `<button type="button" role="menuitemcheckbox" class="col-row${c.fixed ? ' fixed' : ''}" data-col="${c.key}" aria-checked="${on}"${c.fixed ? ' aria-disabled="true" title="Always shown"' : ''}>${on ? ICON_EYE : ICON_EYE_OFF}<span>${esc(c.label)}</span><span class="st">${c.fixed ? 'Always shown' : on ? 'Shown' : 'Hidden'}</span></button>`;
+  }).join('');
+  const any = TABLE_COLS.some(c => !colShown(c));
+  return `<div class="grp typo-label-12">Table columns</div>${rows}${any ? '<hr><button type="button" class="col-row" data-col="__all" aria-checked="true">' + ICON_EYE + '<span>Show all columns</span></button>' : ''}`;
+}
+function colsMenu(anchor) {
+  openMenu(anchor, colsMenuHtml(), () => {});
+  menuEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-col]'); if (!b) return;
+    const key = b.dataset.col; const col = TABLE_COLS.find(c => c.key === key);
+    if (col && col.fixed) return;
+    if (key === '__all') prefs.hiddenCols = [];
+    else prefs.hiddenCols = prefs.hiddenCols.includes(key) ? prefs.hiddenCols.filter(k => k !== key) : [...prefs.hiddenCols, key];
+    savePrefs(); render();
+    anchor = document.querySelector('[data-cols]') || anchor; menuAnchor = anchor;
+    menuEl.innerHTML = colsMenuHtml(); placeMenu(anchor);
+    const same = menuEl.querySelector(`[data-col="${key === '__all' ? 'task' : key}"]`); if (same) same.focus({ preventScroll: true });
+    if (prefs.view !== 'table') toast(prefs.hiddenCols.includes(key) ? 'Column hidden in the Table view.' : 'Column shown in the Table view.');
+  });
+}
+function wfState(t, step) { const s = (t.wf || {})[step.key] || {}; return { done: !!s.done, owner: s.owner !== undefined ? s.owner : step.owner }; }
+function renderWorkflow(list) {
+  const z = zoneById(prefs.tz), now = Date.now();
+  const scope = filt.wfAll ? list : list.filter(t => t.team === 'Hobro');
+  const rows = sorted(scope);
+  const head = `<div class="row wf-note"><span class="note typo-body-14">Internal steps for each task: tick a step when it's done and click the name to change who owns it. Only our team uses this view.</span><span class="grow"></span>${checkbox(`id="wfAll" ${filt.wfAll ? 'checked' : ''}`, 'Show BRINC tasks too')}</div>`;
+  if (!rows.length) return head + `<div class="card empty-msg">No Hobro tasks match these filters.</div>`;
+  return head + `<div class="card tbl-wrap"><table><thead><tr>${th('name', 'Task')}${th('executor', 'Executor')}${CONFIG.workflow.map(s => `<th>${esc(s.label)}</th>`).join('')}<th>Done</th>${th('time', `Publication (${z.short})`, 'num')}</tr></thead><tbody>${rows.map(t => {
+    const states = CONFIG.workflow.map(s => wfState(t, s)); const done = states.filter(s => s.done).length;
+    return `<tr><td class="nm">${taskName(t)}</td><td>${t.executor ? esc(t.executor) : '<span class="muted">-</span>'}</td>${CONFIG.workflow.map((s, i) => `<td><span class="step"><button type="button" class="tick${states[i].done ? ' on' : ''}" data-act="wftick" data-key="${esc(t.key)}" data-step="${s.key}" aria-pressed="${states[i].done}" aria-label="${esc(s.label)} done">${ICON_CHECK}</button><button type="button" class="owner${states[i].owner ? '' : ' unset'}" data-act="wfowner" data-key="${esc(t.key)}" data-step="${s.key}">${esc(states[i].owner || 'Set owner')}</button></span></td>`).join('')}<td class="wfprog">${done}/${CONFIG.workflow.length}</td>${dateTd(t, z, now)}</tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function renderChecklist() {
+  const st = store.get(CHECK_KEY) || {}; let all = 0, done = 0;
+  const groups = CONFIG.checklist.map(g => {
+    const d = g.items.filter((_, i) => st[g.id + ':' + i]).length; all += g.items.length; done += d;
+    return `<div class="cl"><h3 class="typo-h6">${esc(g.title)}<span class="typo-body-14">${d}/${g.items.length}</span></h3><div class="when">${esc(g.when)}</div>${g.items.map((it, i) => { const k = g.id + ':' + i; const on = !!st[k]; return checkbox(`data-check="${esc(k)}" ${on ? 'checked' : ''}`, esc(it), on ? 'done' : ''); }).join('')}</div>`;
+  }).join('');
+  $('#clSummary').textContent = `${done} of ${all} done`;
+  $('#checkBody').innerHTML = `<div class="cl-grid">${groups}</div><div class="rollback">${CONFIG.rollback.map(r => `<div><h3 class="typo-h6">${esc(r.title)}</h3><p>${esc(r.text)}</p></div>`).join('')}</div>`;
+}
+function render() {
+  renderHeader(); renderStrip(); renderProgress(); renderPeople(); renderFilters();
+  const list = applyFilters(tasks);
+  $('#countNote').textContent = list.length === tasks.length ? `${tasks.length} tasks` : `${list.length} of ${tasks.length} tasks`;
+  $('#view').innerHTML = prefs.view === 'table' ? renderTable(list) : prefs.view === 'workflow' ? renderWorkflow(list) : renderTimeline(list);
+  renderChecklist();
+}
+function rebuild() { tasks = buildTasks(dataset); render(); }
+
+/* ---------------- Popover menus ---------------- */
+let menuEl = null, menuAnchor = null;
+function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; if (menuAnchor) menuAnchor.focus({ preventScroll: true }); menuAnchor = null; } }
+function placeMenu(anchor) {
+  const r = anchor.getBoundingClientRect(); const mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
+  let left = r.left + window.scrollX; if (left + mw > window.scrollX + document.documentElement.clientWidth - 12) left = window.scrollX + document.documentElement.clientWidth - mw - 12;
+  let top = r.bottom + window.scrollY + 6; if (r.bottom + mh + 12 > window.innerHeight && r.top - mh - 6 > 0) top = r.top + window.scrollY - mh - 6;
+  menuEl.style.left = Math.max(8, left) + 'px'; menuEl.style.top = top + 'px';
+}
+function openMenu(anchor, html, onClick) {
+  closeMenu(); menuAnchor = anchor;
+  menuEl = document.createElement('div'); menuEl.className = 'menu typo-body-14'; menuEl.setAttribute('role', 'menu'); menuEl.innerHTML = html;
+  document.body.appendChild(menuEl); placeMenu(anchor);
+  menuEl.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { onClick(b.dataset.v); closeMenu(); } });
+  const first = menuEl.querySelector('input, button[aria-checked="true"], button'); if (first) first.focus({ preventScroll: true });
+}
+const opt = (v, label, cur, pre) => `<button type="button" role="menuitemradio" data-v="${esc(v)}" aria-checked="${v === cur}">${pre || ''}<span>${esc(label)}</span>${v === cur ? '<span class="chk">✓</span>' : ''}</button>`;
+function statusMenu(anchor, t) {
+  openMenu(anchor, CONFIG.statuses.map(s => opt(s.key, s.label, t.status, `<span class="sw" style="background:${scVar(s.key)};border-radius:50%"></span>`)).join(''), v => { setEdit(t.key, 'status', v, `Release status changed from ${STATUS[t.status].label} to ${STATUS[v].label}`, t); rebuild(); toast(`Status set to ${STATUS[v].label}.`); });
+}
+function personMenu(anchor, cur, onPick, onlyTeam) {
+  const html = CONFIG.teams.filter(tm => !onlyTeam || tm.key === onlyTeam).map(tm => `<div class="grp typo-caption">${teamBadge(tm.key)}</div>${tm.people.map(([n]) => opt(n, n, cur)).join('')}`).join('') + '<hr>' + opt('', onlyTeam ? 'No owner' : 'No executor', cur);
+  openMenu(anchor, html, onPick);
+}
+function executorMenu(anchor, t) {
+  personMenu(anchor, t.executor, v => {
+    setEdit(t.key, 'executor', v, v ? `Executor set to ${v}` + (t.executor ? ` (was ${t.executor})` : '') : `Executor cleared (was ${t.executor || 'none'})`, t);
+    const p = personByName(v); if (p && p.team !== t.team) setEdit(t.key, 'team', p.team);
+    rebuild(); toast(v ? `Executor set to ${v}.` : 'Executor cleared.');
+  });
+}
+function teamMenu(anchor, t) {
+  openMenu(anchor, CONFIG.teams.map(tm => opt(tm.key, tm.label, t.team, teamBadge(tm.key))).join('') + '<hr>' + opt('', 'No team', t.team), v => { setEdit(t.key, 'team', v, `Team set to ${v || 'no team'}` + (t.team ? ` (was ${t.team})` : ''), t); rebuild(); });
+}
+function dateMenu(anchor, t) {
+  const z = zoneById(prefs.tz); let val = '';
+  if (t.ts != null) { const p = partsIn(t.ts, z.id); val = p.y + '-' + pad(p.m) + '-' + pad(p.d) + 'T' + pad(p.h) + ':' + pad(p.mi); }
+  else if (t.dateOnly) val = t.dateOnly + 'T09:00';
+  openMenu(anchor, `<form><div class="brinc-input"><label class="brinc-input__label" for="pubAt">Publication date and time (${esc(z.short)})</label><input id="pubAt" type="datetime-local" class="brinc-input__field" value="${val}" required></div><div class="r"><button type="button" class="ghost sm" data-cancel>Cancel</button><button type="submit" class="brinc-button brinc-button--primary sm">Save</button></div></form>`, () => {});
+  const form = menuEl.querySelector('form');
+  menuEl.querySelector('[data-cancel]').onclick = closeMenu;
+  form.onsubmit = e => {
+    e.preventDefault();
+    const m = form.querySelector('input').value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) { toast('Pick a date and a time.', true); return; }
+    const ts = zonedToUtc({ y: +m[1], m: +m[2], d: +m[3], h: +m[4], mi: +m[5] }, z.id);
+    closeMenu();
+    if (ts === t.ts) { toast('The publication date is unchanged.'); return; }
+    confirmDate(t, ts);
+  };
+}
+let pendingDate = null;
+function confirmDate(t, ts) {
+  const z = zoneById(prefs.tz);
+  const fmt = v => `${shortDay(dayKeyOf(partsIn(v, z.id)))}, ${fmtTime(v, z.id)} ${z.short}`;
+  const from = t.ts != null ? fmt(t.ts) : t.dateOnly ? shortDay(t.dateOnly) + ', any time' : 'no date';
+  pendingDate = { key: t.key, ts, t, log: `Publication date changed from ${from} to ${fmt(ts)}` };
+  $('#dateWhat').innerHTML = `<b>${esc(t.name)}</b><br>From ${esc(from)} to <b>${esc(fmt(ts))}</b>`;
+  $('#dateDlg').showModal(); $('#dateNo').focus();
+}
+$('#dateYes').onclick = () => {
+  if (!pendingDate) return;
+  setEdit(pendingDate.key, 'publishAt', pendingDate.ts, pendingDate.log, pendingDate.t); pendingDate = null;
+  $('#dateDlg').close(); rebuild(); toast('Publication date changed.');
+};
+$('#dateDlg').addEventListener('close', () => { pendingDate = null; });
+function addSourceMenu(anchor, t) {
+  openMenu(anchor, `<form><div class="brinc-input"><label class="brinc-input__label" for="srcUrl">Add a link (Figma, Frame.io, Google Drive...)</label><input id="srcUrl" type="url" class="brinc-input__field" placeholder="https://" required></div><div class="r"><button type="button" class="ghost sm" data-cancel>Cancel</button><button type="submit" class="brinc-button brinc-button--primary sm">Add</button></div></form>`, () => {});
+  const form = menuEl.querySelector('form');
+  menuEl.querySelector('[data-cancel]').onclick = closeMenu;
+  form.onsubmit = e => {
+    e.preventDefault(); const url = form.querySelector('input').value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) { toast('Paste a full link that starts with https://', true); return; }
+    const ed = editOf(t.key); ed.sources = (ed.sources || []).filter(s => s.url !== url).concat([{ url, at: Date.now() }]);
+    ed.removedSources = (ed.removedSources || []).filter(u => u !== url); saveEdits(); pushFields(t.key, ['sources', 'removedSources'], `${sourceKind(url).label} link added: ${url}`, t); closeMenu(); rebuild(); toast(`${sourceKind(url).label} link added.`);
+  };
+}
+document.addEventListener('mousedown', e => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest('[data-act],[data-cols]')) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuEl) { e.preventDefault(); closeMenu(); } });
+window.addEventListener('resize', closeMenu);
+
+$('#view').addEventListener('click', e => {
+  const th = e.target.closest('th[data-sort]');
+  if (th) { const k = th.dataset.sort; sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: 1 }; render(); return; }
+  const cb = e.target.closest('[data-cols]');
+  if (cb) { if (menuEl && menuAnchor && menuAnchor.matches('[data-cols]')) { closeMenu(); return; } colsMenu(cb); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const t = tasks.find(x => x.key === b.dataset.key); if (!t) return;
+  const act = b.dataset.act;
+  if (menuEl && menuAnchor === b) { closeMenu(); return; }
+  if (SYNC && !userName()) { withName(() => b.isConnected && b.click()); return; }
+  if (act === 'status') statusMenu(b, t);
+  else if (act === 'executor') executorMenu(b, t);
+  else if (act === 'team') teamMenu(b, t);
+  else if (act === 'addsrc') addSourceMenu(b, t);
+  else if (act === 'date') dateMenu(b, t);
+  else if (act === 'rmsrc') {
+    const ed = editOf(t.key); const url = b.dataset.url;
+    ed.sources = (ed.sources || []).filter(s => s.url !== url); ed.removedSources = [...new Set([...(ed.removedSources || []), url])]; saveEdits(); pushFields(t.key, ['sources', 'removedSources'], `${sourceKind(url).label} link removed: ${url}`, t); rebuild(); toast('Link removed.');
+  } else if (act === 'wftick') {
+    const ed = editOf(t.key); ed.wf = ed.wf || {}; const step = CONFIG.workflow.find(s => s.key === b.dataset.step); const cur = wfState(t, step);
+    ed.wf[step.key] = { done: !cur.done, owner: cur.owner }; saveEdits(); pushFields(t.key, ['wf'], `${step.label} marked ${cur.done ? 'not done' : 'done'}`, t); rebuild();
+  } else if (act === 'wfowner') {
+    const step = CONFIG.workflow.find(s => s.key === b.dataset.step); const cur = wfState(t, step);
+    personMenu(b, cur.owner, v => { const ed = editOf(t.key); ed.wf = ed.wf || {}; ed.wf[step.key] = { done: cur.done, owner: v }; saveEdits(); pushFields(t.key, ['wf'], `${step.label} owner set to ${v || 'nobody'}`, t); rebuild(); }, 'Hobro');
+  }
+});
+$('#view').addEventListener('change', e => { if (e.target.id === 'wfAll') { filt.wfAll = e.target.checked; render(); } });
+
+/* ---------------- Data load ---------------- */
+function setDataset(ds, save) {
+  dataset = ds; tasks = buildTasks(ds);
+  if (save && !store.set(STORE_KEY, ds)) toast('Loaded, but this browser could not save it. It will reset on reload.', true);
+  render();
+}
+function loadSnapshot() {
+  store.del(STORE_KEY);
+  setDataset({ fileName: SNAPSHOT.fileName, uploadedAt: SNAPSHOT.takenAt, headers: SNAPSHOT.headers, rows: SNAPSHOT.rows, mapping: autoMap(SNAPSHOT.headers), dateOrder: 'auto', srcTz: CONFIG.sourceTimeZone, snapshot: true }, false);
+}
+async function handleFile(file, pw) {
+  if (!file) return;
+  if (SYNC && !pw) { askPassword('Uploading replaces the plan for everyone. Enter the password to continue.', p => handleFile(file, p)); return; }
+  if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { toast('Please upload the .xlsx or .csv export from ClickUp.', true); return; }
+  try {
+    const { headers, rows } = await readFile(file);
+    const ds = { fileName: file.name, uploadedAt: Date.now(), headers, rows, mapping: autoMap(headers), dateOrder: 'auto', srcTz: (dataset && dataset.srcTz) || CONFIG.sourceTimeZone, snapshot: false };
+    setDataset(ds, true);
+    send({ op: 'dataset', password: pw, dataset: ds, task: '', log: `ClickUp export uploaded: ${file.name} (${tasks.length} tasks)` });
+    const missing = FIELDS.filter(f => f.req && ds.mapping[f.key] < 0);
+    if (missing.length) { toast(`Loaded ${tasks.length} tasks. Match the ${missing.map(f => f.label).join(' and ')} column to finish.`); openMap(); }
+    else toast(`Loaded ${tasks.length} tasks from ${file.name}.`);
+  } catch (e) { toast(e.message || 'Could not read that file.', true); }
+}
+
+/* ---------------- Mapping dialog ---------------- */
+function openMap() {
+  const ds = dataset;
+  $('#mapIntro').innerHTML = ds.snapshot ? 'Showing the columns of the Dec 15 export. Upload a ClickUp export to match your own.' : `Columns found in <b>${esc(ds.fileName)}</b>. Pick which column feeds each field.`;
+  const firstRow = ds.rows.find(r => r.some(c => String(c).trim())) || [];
+  $('#mapRows').innerHTML = FIELDS.map(f => {
+    const opts = `<option value="-1">Not in file</option>` + ds.headers.map((h, i) => `<option value="${i}" ${ds.mapping[f.key] === i ? 'selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('');
+    const smp = ds.mapping[f.key] >= 0 ? firstRow[ds.mapping[f.key]] : '';
+    return `<div class="map-row"><div class="fl">${esc(f.label)}${f.req ? ' <span class="req">*</span>' : ''}</div><select class="f typo-body-14" data-map="${f.key}">${opts}</select><div class="smp" data-smp="${f.key}">${smp !== '' && smp != null ? 'e.g. ' + esc(smp) : ''}</div></div>`;
+  }).join('');
+  $('#dateOrder').value = ds.dateOrder || 'auto';
+  $('#srcTz').innerHTML = CONFIG.zones.map(z => `<option value="${esc(z.id)}">${esc(z.label)}</option>`).join('');
+  $('#srcTz').value = ds.srcTz || CONFIG.sourceTimeZone;
+  $('#mapRows').onchange = e => { const s = e.target.closest('select[data-map]'); if (!s) return; const i = +s.value; $(`[data-smp="${s.dataset.map}"]`).textContent = i >= 0 && firstRow[i] !== '' && firstRow[i] != null ? 'e.g. ' + firstRow[i] : ''; };
+  $('#mapDlg').showModal();
+}
+$('#applyMap').onclick = () => {
+  const mapping = {}; $$('#mapRows select[data-map]').forEach(s => { mapping[s.dataset.map] = +s.value; });
+  const next = Object.assign({}, dataset, { mapping, dateOrder: $('#dateOrder').value, srcTz: $('#srcTz').value });
+  $('#mapDlg').close();
+  if (!SYNC || dataset.snapshot) { setDataset(next, !dataset.snapshot); toast('Column matching updated.'); return; }
+  askPassword('Column matching changes the plan for everyone. Enter the password to continue.', pw => {
+    setDataset(next, true); send({ op: 'dataset', password: pw, dataset: next, task: '', log: 'Column matching updated' }); toast('Column matching updated.');
+  });
+};
+$('#resetBtn').onclick = () => {
+  $('#mapDlg').close();
+  if (!SYNC) { loadSnapshot(); toast('Back to the Dec 15 export. Your edits are kept.'); return; }
+  askPassword('This resets the plan for everyone to the Dec 15 export. Task edits are kept. Enter the password to continue.', pw => {
+    loadSnapshot(); send({ op: 'dataset', password: pw, dataset: null, task: '', log: 'Plan reset to the Dec 15 export' }); toast('Back to the Dec 15 export. Your edits are kept.');
+  });
+};
+$('#fieldHelp').innerHTML = FIELDS.filter(f => f.help).map(f => `<tr><td><b>${esc(f.label)}</b>${f.req ? ' <span class="req">*</span>' : ''}</td><td>${esc(f.help)}</td></tr>`).join('');
+
+/* ---------------- Events ---------------- */
+let toastTimer;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, err ? 6000 : 3000); }
+$('#uploadBtn').onclick = () => { if (!SYNC) { $('#fileInput').click(); return; } askPassword('Uploading replaces the plan for everyone. Enter the password to continue.', null, true); };
+$('#fileInput').onchange = e => { const pw = uploadPw; uploadPw = ''; handleFile(e.target.files[0], pw); e.target.value = ''; };
+$('#mapBtn').onclick = openMap;
+$('#helpBtn').onclick = () => $('#helpDlg').showModal();
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+$('#tzSeg').onclick = e => { const b = e.target.closest('button[data-tz]'); if (!b) return; prefs.tz = b.dataset.tz; filt.day = 'all'; savePrefs(); render(); };
+$('#viewSeg').onclick = e => { const b = e.target.closest('button[data-view]'); if (!b) return; prefs.view = b.dataset.view; savePrefs(); render(); };
+$('#q').oninput = e => { filt.q = e.target.value; render(); };
+$('#fDay').onchange = e => { filt.day = e.target.value; render(); };
+$('#fStatus').onchange = e => { filt.status = e.target.value; render(); };
+$('#fType').onchange = e => { filt.type = e.target.value; render(); };
+$('#fHide').onchange = e => { filt.hide = e.target.checked; render(); };
+$('#clearBtn').onclick = () => { Object.assign(filt, { q: '', day: 'all', status: 'all', team: 'all', person: 'all', type: 'all', hide: false }); $('#q').value = ''; render(); };
+$('#progress').onclick = e => { const b = e.target.closest('[data-status]'); if (!b) return; filt.status = filt.status === b.dataset.status ? 'all' : b.dataset.status; render(); };
+$('#people').onclick = e => {
+  const x = e.target.closest('[data-expand]'); if (x) { prefs.hobroOpen = !prefs.hobroOpen; savePrefs(); render(); return; }
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.team) { filt.team = filt.team === b.dataset.team ? 'all' : b.dataset.team; filt.person = 'all'; }
+  if (b.dataset.person) { filt.person = filt.person === b.dataset.person ? 'all' : b.dataset.person; filt.team = 'all'; }
+  render();
+};
+$('#checkBody').addEventListener('change', e => {
+  const c = e.target.closest('input[data-check]'); if (!c) return;
+  if (SYNC && !userName()) { c.checked = !c.checked; withName(() => c.click()); return; }
+  const st = store.get(CHECK_KEY) || {}; st[c.dataset.check] = c.checked; store.set(CHECK_KEY, st);
+  const [gid, i] = c.dataset.check.split(':'); const g = CONFIG.checklist.find(x => x.id === gid); const item = g ? g.items[+i] : c.dataset.check;
+  send({ op: 'check', id: c.dataset.check, on: c.checked, task: 'Go-live checklist' + (g ? ' · ' + g.title : ''), log: `"${item}" ${c.checked ? 'ticked' : 'unticked'}` });
+  renderChecklist();
+});
+
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; $('#drop').classList.add('on'); } });
+window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#drop').classList.remove('on'); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#drop').classList.remove('on'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+(function init() {
+  const saved = store.get(STORE_KEY);
+  if (saved && saved.headers && saved.rows) setDataset(saved, false); else loadSnapshot();
+  if (SYNC) { migrateLocal(); flush(); poll(); setInterval(poll, 15000); window.addEventListener('focus', poll); document.addEventListener('visibilitychange', poll); }
+  setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]') && !menuEl) { const y = window.scrollY; renderStrip(); renderProgress(); if (prefs.view === 'timeline') { $('#view').innerHTML = renderTimeline(applyFilters(tasks)); } window.scrollTo(0, y); } }, 60000);
+})();
+</script>
+</body>
+</html>
