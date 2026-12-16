@@ -6375,6 +6375,19 @@
   .date-edit:hover { color: var(--color-body-primary); background: var(--color-page-3); }
   .task .t { display: flex; align-items: center; gap: 4px; }
   dialog.confirm { width: min(480px, calc(100vw - 32px)); }
+  dialog.confirm form { margin: 0; }
+  dialog.confirm .brinc-input { margin-top: var(--spacing-sm); }
+  /* Change log: a large sheet over most of the screen */
+  dialog.log-dlg { width: min(1400px, calc(100vw - 48px)); height: calc(100vh - 64px); max-height: none; }
+  dialog.log-dlg[open] { display: flex; flex-direction: column; }
+  .log-tools { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md) var(--spacing-xl); border-bottom: 1px solid var(--color-divider); }
+  .log-tools .brinc-search { max-width: 360px; }
+  .log-body { flex: 1; max-height: none; padding-top: 0; }
+  table.log th { position: sticky; top: 0; background: var(--color-page-1); z-index: 1; }
+  table.log td.when { white-space: nowrap; color: var(--color-body-secondary); font-variant-numeric: tabular-nums; }
+  table.log td.nm { min-width: 240px; }
+  .sync.error { color: var(--late); }
+  .sync.local { color: var(--color-tertiary-amber); }
   td .cu { font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: var(--text-caption--letter-spacing); text-transform: uppercase; color: var(--color-body-secondary); white-space: nowrap; }
   .menu .col-row svg { width: 1.15em; height: 1.15em; flex: none; color: var(--color-body-primary); }
   .menu .col-row[aria-checked="false"] { color: var(--color-body-secondary); }
@@ -6641,6 +6654,7 @@
       <a class="ghost" id="listLink" target="_blank" rel="noopener">Open ClickUp
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"/></svg>
       </a>
+      <button class="ghost" id="logBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h9M7 10h9M7 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01"/></svg>Log</button>
     </div>
   </header>
 
@@ -6712,6 +6726,39 @@
   </div>
 </dialog>
 
+<dialog id="nameDlg" aria-labelledby="nameTitle" class="typo-body-14 confirm">
+  <form id="nameForm">
+    <div class="dlg-head"><h2 id="nameTitle" class="typo-h5">What's your name?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <p class="note" style="margin-top:0">Your changes are shared with the team, and the change log shows who made each one. We ask once and remember it in this browser.</p>
+      <div class="brinc-input"><label class="brinc-input__label" for="nameInput">Your name</label><input id="nameInput" class="brinc-input__field" autocomplete="name" maxlength="60" required></div>
+    </div>
+    <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" type="button" data-close>Cancel</button><button class="brinc-button brinc-button--primary sm" type="submit">Continue</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg" aria-labelledby="pwTitle" class="typo-body-14 confirm">
+  <form id="pwForm">
+    <div class="dlg-head"><h2 id="pwTitle" class="typo-h5">Enter the password</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <p class="note" id="pwReason" style="margin-top:0"></p>
+      <div class="brinc-input" id="pwField"><label class="brinc-input__label" for="pwInput">Password</label><input id="pwInput" type="password" class="brinc-input__field" autocomplete="off" required><p class="brinc-input__error" id="pwErr" hidden>That password is not right.</p></div>
+      <p id="pwOk" hidden style="margin:0">Password accepted. Choose the ClickUp export to upload.</p>
+    </div>
+    <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" type="button" data-close>Cancel</button><button class="brinc-button brinc-button--primary sm" type="submit" id="pwGo">Continue</button><button class="brinc-button brinc-button--primary sm" type="button" id="pwPick" hidden>Choose file</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="logDlg" aria-labelledby="logTitle" class="typo-body-14 log-dlg">
+  <div class="dlg-head"><h2 id="logTitle" class="typo-h5">Change log</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="log-tools">
+    <div class="brinc-search"><input id="logQ" type="search" placeholder="Search the log" aria-label="Search the log" class="brinc-search__field"></div>
+    <span class="note" id="logCount"></span>
+  </div>
+  <div class="dlg-body log-body" id="logBody"></div>
+  <div class="dlg-foot"><span class="note" id="logMe"></span><div class="actions"><button class="ghost sm" type="button" id="logRename">Change my name</button><button class="ghost sm" type="button" data-close>Close</button></div></div>
+</dialog>
+
 <dialog id="dateDlg" aria-labelledby="dateTitle" class="typo-body-14 confirm">
   <div class="dlg-head"><h2 id="dateTitle" class="typo-h5">Change the publication date?</h2><button class="x" data-close aria-label="Close">×</button></div>
   <div class="dlg-body">
@@ -6754,6 +6801,8 @@ const CONFIG = {
   // Release start, in the time zone below (Kyiv). Shown in the selected time zone.
   release: { date: '2026-12-16', time: '15:00', tz: 'Europe/Kiev' },
   clickupListUrl: 'https://app.clickup.com/9011659770/v/li/901115661273',
+  // Shared storage: the Google Apps Script web app URL (ends in /exec). Empty = this browser only.
+  syncUrl: 'https://script.google.com/macros/s/AKfycbweJ-RLu2zEOELVFBf1V92ei8h6he8nvOwGtoMYZGc5MfT-YxDjH7q2d9uWtH8qSSnqeQ/exec',
   taskUrlBase: 'https://app.clickup.com/t/',
   sourceTimeZone: 'Europe/Kiev',
   zones: [
@@ -7129,7 +7178,144 @@ const extractUrls = v => String(v || '').match(/https?:\/\/[^\s,;"'<>]+/g) || []
 /* ---------------- Edits (saved in this browser) ---------------- */
 const saveEdits = () => { if (!store.set(EDIT_KEY, edits)) toast('This browser could not save the change. It will reset on reload.', true); };
 function editOf(key) { return edits[key] || (edits[key] = {}); }
-function setEdit(key, field, v) { const e = editOf(key); e[field] = { v, at: Date.now() }; saveEdits(); }
+function setEdit(key, field, v, log, t) { const e = editOf(key); e[field] = { v, at: Date.now() }; saveEdits(); pushFields(key, [field], log, t); }
+const taskLabel = t => t ? (t.parent ? t.parent + ' › ' : '') + t.name : '';
+function pushFields(key, names, log, t) {
+  const e = editOf(key); const fields = {};
+  names.forEach(n => { fields[n] = e[n] === undefined ? null : e[n]; });
+  send({ op: 'fields', key, fields, task: taskLabel(t), log: log || '' });
+}
+
+/* ---------------- Shared storage (Google Sheet) ----------------
+   Task edits, uploads and the go-live checklist are saved to the sheet and
+   read back by everyone. Filters, time zone and hidden columns stay per browser. */
+const OUTBOX_KEY = 'brincReleasePlan.outbox.v1';
+const NAME_KEY = 'brincReleasePlan.name.v1';
+const REV_KEY = 'brincReleasePlan.rev.v1';
+const MIGRATED_KEY = 'brincReleasePlan.migrated.v1';
+const SYNC = !!CONFIG.syncUrl;
+let outbox = store.get(OUTBOX_KEY) || [];
+let sending = false, remoteRev = store.get(REV_KEY) || 0, syncState = SYNC ? 'loading' : 'local', deferred = null, lastSync = 0;
+const userName = () => String(store.get(NAME_KEY) || '');
+function syncText() {
+  return {
+    local: 'Not connected: changes stay in this browser',
+    loading: 'Connecting to the shared plan…',
+    ok: 'Shared with the team' + (lastSync ? ' · synced ' + fmtTime(lastSync, prefs.tz) + ' ' + zoneById(prefs.tz).short : ''),
+    saving: 'Saving…',
+    error: 'Offline: your changes will sync when the connection is back'
+  }[syncState];
+}
+function setSync(s) { syncState = s; const el = $('#syncNote'); if (el) { el.textContent = syncText(); el.className = 'sync ' + s; } }
+async function apiGet(params) { const r = await fetch(CONFIG.syncUrl + '?' + new URLSearchParams(params || {}), { cache: 'no-store' }); return r.json(); }
+async function apiPost(body) { const r = await fetch(CONFIG.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return r.json(); }
+function send(op) {
+  if (!SYNC) return;
+  op.user = userName() || 'Someone';
+  outbox.push(op); store.set(OUTBOX_KEY, outbox); flush();
+}
+async function flush() {
+  if (sending || !outbox.length) return;
+  sending = true; setSync('saving');
+  try {
+    const r = await apiPost(outbox[0]);
+    outbox.shift(); store.set(OUTBOX_KEY, outbox);
+    if (!r.ok) toast(r.error === 'wrong-password' ? 'Wrong password: the upload was not shared with the team.' : 'The shared sheet refused a change (' + r.error + ').', true);
+    else if (!outbox.length) applyRemote(r);
+    sending = false;
+    if (outbox.length) flush(); else setSync('ok');
+  } catch (e) { sending = false; setSync('error'); setTimeout(flush, 8000); }
+}
+const busy = () => !!(menuEl || document.querySelector('dialog[open]') || outbox.length || sending);
+function applyRemote(s) {
+  if (!s || !s.ok) return;
+  lastSync = Date.now();
+  if (s.unchanged) { setSync('ok'); return; }
+  if (busy()) { deferred = s; return; }
+  deferred = null; remoteRev = s.rev || 0; store.set(REV_KEY, remoteRev);
+  edits = s.edits || {}; store.set(EDIT_KEY, edits);
+  store.set(CHECK_KEY, s.checklist || {});
+  const y = window.scrollY;
+  if (s.dataset && s.dataset.headers && s.dataset.rows) setDataset(s.dataset, true); else loadSnapshot();
+  window.scrollTo(0, y);
+  setSync('ok');
+}
+async function poll() {
+  if (!SYNC || document.hidden || sending) return;
+  if (deferred) { if (!busy()) applyRemote(deferred); return; }
+  try { applyRemote(await apiGet({ since: remoteRev })); } catch (e) { setSync('error'); }
+}
+/* Edits made in this browser before sharing was switched on go up once. */
+function migrateLocal() {
+  if (!SYNC || store.get(MIGRATED_KEY)) return;
+  store.set(MIGRATED_KEY, true);
+  if (store.get(REV_KEY)) return;
+  Object.keys(edits).forEach(key => {
+    const fields = edits[key]; if (!fields || !Object.keys(fields).length) return;
+    const t = tasks.find(x => x.key === key);
+    send({ op: 'fields', key, fields, task: taskLabel(t), log: 'Edits made in one browser before sharing was switched on' });
+  });
+}
+
+/* Name: asked once, before the first change */
+let nameCb = null;
+function withName(fn) {
+  if (!SYNC || userName()) return fn();
+  nameCb = fn; $('#nameInput').value = ''; $('#nameDlg').showModal(); $('#nameInput').focus();
+}
+$('#nameForm').onsubmit = e => {
+  e.preventDefault(); const v = $('#nameInput').value.trim(); if (!v) return;
+  store.set(NAME_KEY, v.slice(0, 60)); const cb = nameCb; nameCb = null; $('#nameDlg').close();
+  if (cb) cb(); else toast('Name saved.');
+};
+$('#nameDlg').addEventListener('close', () => { nameCb = null; });
+
+/* Password: checked by the sheet, never stored in this page */
+let pwCb = null, pwPicker = false, uploadPw = '';
+function askPassword(reason, fn, picker) {
+  if (!SYNC) { toast('This needs the connection to the shared plan.', true); return; }
+  withName(() => {
+    pwCb = fn; pwPicker = !!picker;
+    $('#pwReason').textContent = reason; $('#pwInput').value = ''; $('#pwErr').hidden = true;
+    $('#pwField').hidden = false; $('#pwOk').hidden = true; $('#pwGo').hidden = false; $('#pwPick').hidden = true;
+    $('#pwDlg').showModal(); $('#pwInput').focus();
+  });
+}
+$('#pwForm').onsubmit = async e => {
+  e.preventDefault(); const pw = $('#pwInput').value; const go = $('#pwGo');
+  go.disabled = true; go.textContent = 'Checking…';
+  try {
+    const r = await apiPost({ op: 'auth', password: pw });
+    if (!r.ok) { $('#pwErr').hidden = false; $('#pwInput').select(); }
+    else if (pwPicker) { uploadPw = pw; $('#pwField').hidden = true; $('#pwOk').hidden = false; go.hidden = true; $('#pwPick').hidden = false; $('#pwPick').focus(); }
+    else { const cb = pwCb; pwCb = null; $('#pwDlg').close(); if (cb) cb(pw); }
+  } catch (err) { toast('Could not reach the shared plan. Try again.', true); }
+  go.disabled = false; go.textContent = 'Continue';
+};
+$('#pwPick').onclick = () => { $('#pwDlg').close(); $('#fileInput').click(); };
+
+/* Change log */
+let logRows = [];
+async function openLog() {
+  $('#logMe').textContent = userName() ? 'You appear in the log as ' + userName() + '.' : '';
+  $('#logRename').hidden = !SYNC;
+  $('#logDlg').showModal();
+  if (!SYNC) { $('#logBody').innerHTML = '<div class="empty-msg">The log needs the connection to the shared plan.</div>'; $('#logCount').textContent = ''; return; }
+  $('#logBody').innerHTML = '<div class="empty-msg">Loading the log…</div>';
+  try { const r = await apiGet({ log: 1 }); logRows = r.log || []; renderLog(); }
+  catch (e) { $('#logBody').innerHTML = '<div class="empty-msg">Could not load the log. Try again in a moment.</div>'; }
+}
+function renderLog() {
+  const q = $('#logQ').value.trim().toLowerCase(); const z = zoneById(prefs.tz);
+  const rows = logRows.filter(r => !q || [r.user, r.task, r.text].join(' ').toLowerCase().includes(q));
+  $('#logCount').textContent = rows.length + ' change' + (rows.length === 1 ? '' : 's');
+  $('#logBody').innerHTML = rows.length
+    ? `<table class="log"><thead><tr><th>When (${esc(z.short)})</th><th>Who</th><th>Task</th><th>Change</th></tr></thead><tbody>${rows.map(r => `<tr><td class="when">${esc(shortDay(dayKeyOf(partsIn(r.at, z.id))))}, ${esc(fmtTime(r.at, z.id))}</td><td>${esc(r.user)}</td><td class="nm">${esc(r.task || '-')}</td><td>${esc(r.text)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty-msg">No changes yet.</div>';
+}
+$('#logBtn').onclick = openLog;
+$('#logQ').oninput = renderLog;
+$('#logRename').onclick = () => { $('#logDlg').close(); store.del(NAME_KEY); withName(() => toast('Name saved.')); };
 function pick(fileVal, edit, uploadedAt) {
   if (edit && (!fileVal || edit.at >= (uploadedAt || 0))) return { v: edit.v, edited: true };
   return { v: fileVal, edited: false };
@@ -7253,6 +7439,7 @@ function renderHeader() {
     if (dataset.uploadedAt) { bits.push('<span class="sep"></span>'); bits.push(`<span>Updated ${esc(shortDay(dayKeyOf(partsIn(dataset.uploadedAt, z.id))))}, ${esc(fmtTime(dataset.uploadedAt, z.id))} ${esc(z.short)}</span>`); }
   }
   bits.push('<span class="sep"></span>'); bits.push(`<span>${tasks.length} tasks</span>`);
+  bits.push('<span class="sep"></span>'); bits.push(`<span id="syncNote" class="sync ${syncState}">${esc(syncText())}</span>`);
   $('#sourceLine').innerHTML = bits.join('');
 }
 function renderStrip() {
@@ -7479,7 +7666,7 @@ function openMenu(anchor, html, onClick) {
 }
 const opt = (v, label, cur, pre) => `<button type="button" role="menuitemradio" data-v="${esc(v)}" aria-checked="${v === cur}">${pre || ''}<span>${esc(label)}</span>${v === cur ? '<span class="chk">✓</span>' : ''}</button>`;
 function statusMenu(anchor, t) {
-  openMenu(anchor, CONFIG.statuses.map(s => opt(s.key, s.label, t.status, `<span class="sw" style="background:${scVar(s.key)};border-radius:50%"></span>`)).join(''), v => { setEdit(t.key, 'status', v); rebuild(); toast(`Status set to ${STATUS[v].label}.`); });
+  openMenu(anchor, CONFIG.statuses.map(s => opt(s.key, s.label, t.status, `<span class="sw" style="background:${scVar(s.key)};border-radius:50%"></span>`)).join(''), v => { setEdit(t.key, 'status', v, `Release status changed from ${STATUS[t.status].label} to ${STATUS[v].label}`, t); rebuild(); toast(`Status set to ${STATUS[v].label}.`); });
 }
 function personMenu(anchor, cur, onPick, onlyTeam) {
   const html = CONFIG.teams.filter(tm => !onlyTeam || tm.key === onlyTeam).map(tm => `<div class="grp typo-caption">${teamBadge(tm.key)}</div>${tm.people.map(([n]) => opt(n, n, cur)).join('')}`).join('') + '<hr>' + opt('', onlyTeam ? 'No owner' : 'No executor', cur);
@@ -7487,13 +7674,13 @@ function personMenu(anchor, cur, onPick, onlyTeam) {
 }
 function executorMenu(anchor, t) {
   personMenu(anchor, t.executor, v => {
-    setEdit(t.key, 'executor', v);
+    setEdit(t.key, 'executor', v, v ? `Executor set to ${v}` + (t.executor ? ` (was ${t.executor})` : '') : `Executor cleared (was ${t.executor || 'none'})`, t);
     const p = personByName(v); if (p && p.team !== t.team) setEdit(t.key, 'team', p.team);
     rebuild(); toast(v ? `Executor set to ${v}.` : 'Executor cleared.');
   });
 }
 function teamMenu(anchor, t) {
-  openMenu(anchor, CONFIG.teams.map(tm => opt(tm.key, tm.label, t.team, teamBadge(tm.key))).join('') + '<hr>' + opt('', 'No team', t.team), v => { setEdit(t.key, 'team', v); rebuild(); });
+  openMenu(anchor, CONFIG.teams.map(tm => opt(tm.key, tm.label, t.team, teamBadge(tm.key))).join('') + '<hr>' + opt('', 'No team', t.team), v => { setEdit(t.key, 'team', v, `Team set to ${v || 'no team'}` + (t.team ? ` (was ${t.team})` : ''), t); rebuild(); });
 }
 function dateMenu(anchor, t) {
   const z = zoneById(prefs.tz); let val = '';
@@ -7517,13 +7704,13 @@ function confirmDate(t, ts) {
   const z = zoneById(prefs.tz);
   const fmt = v => `${shortDay(dayKeyOf(partsIn(v, z.id)))}, ${fmtTime(v, z.id)} ${z.short}`;
   const from = t.ts != null ? fmt(t.ts) : t.dateOnly ? shortDay(t.dateOnly) + ', any time' : 'no date';
-  pendingDate = { key: t.key, ts };
+  pendingDate = { key: t.key, ts, t, log: `Publication date changed from ${from} to ${fmt(ts)}` };
   $('#dateWhat').innerHTML = `<b>${esc(t.name)}</b><br>From ${esc(from)} to <b>${esc(fmt(ts))}</b>`;
   $('#dateDlg').showModal(); $('#dateNo').focus();
 }
 $('#dateYes').onclick = () => {
   if (!pendingDate) return;
-  setEdit(pendingDate.key, 'publishAt', pendingDate.ts); pendingDate = null;
+  setEdit(pendingDate.key, 'publishAt', pendingDate.ts, pendingDate.log, pendingDate.t); pendingDate = null;
   $('#dateDlg').close(); rebuild(); toast('Publication date changed.');
 };
 $('#dateDlg').addEventListener('close', () => { pendingDate = null; });
@@ -7535,7 +7722,7 @@ function addSourceMenu(anchor, t) {
     e.preventDefault(); const url = form.querySelector('input').value.trim();
     if (!/^https?:\/\/\S+$/i.test(url)) { toast('Paste a full link that starts with https://', true); return; }
     const ed = editOf(t.key); ed.sources = (ed.sources || []).filter(s => s.url !== url).concat([{ url, at: Date.now() }]);
-    ed.removedSources = (ed.removedSources || []).filter(u => u !== url); saveEdits(); closeMenu(); rebuild(); toast(`${sourceKind(url).label} link added.`);
+    ed.removedSources = (ed.removedSources || []).filter(u => u !== url); saveEdits(); pushFields(t.key, ['sources', 'removedSources'], `${sourceKind(url).label} link added: ${url}`, t); closeMenu(); rebuild(); toast(`${sourceKind(url).label} link added.`);
   };
 }
 document.addEventListener('mousedown', e => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest('[data-act],[data-cols]')) closeMenu(); });
@@ -7551,6 +7738,7 @@ $('#view').addEventListener('click', e => {
   const t = tasks.find(x => x.key === b.dataset.key); if (!t) return;
   const act = b.dataset.act;
   if (menuEl && menuAnchor === b) { closeMenu(); return; }
+  if (SYNC && !userName()) { withName(() => b.isConnected && b.click()); return; }
   if (act === 'status') statusMenu(b, t);
   else if (act === 'executor') executorMenu(b, t);
   else if (act === 'team') teamMenu(b, t);
@@ -7558,13 +7746,13 @@ $('#view').addEventListener('click', e => {
   else if (act === 'date') dateMenu(b, t);
   else if (act === 'rmsrc') {
     const ed = editOf(t.key); const url = b.dataset.url;
-    ed.sources = (ed.sources || []).filter(s => s.url !== url); ed.removedSources = [...new Set([...(ed.removedSources || []), url])]; saveEdits(); rebuild(); toast('Link removed.');
+    ed.sources = (ed.sources || []).filter(s => s.url !== url); ed.removedSources = [...new Set([...(ed.removedSources || []), url])]; saveEdits(); pushFields(t.key, ['sources', 'removedSources'], `${sourceKind(url).label} link removed: ${url}`, t); rebuild(); toast('Link removed.');
   } else if (act === 'wftick') {
     const ed = editOf(t.key); ed.wf = ed.wf || {}; const step = CONFIG.workflow.find(s => s.key === b.dataset.step); const cur = wfState(t, step);
-    ed.wf[step.key] = { done: !cur.done, owner: cur.owner }; saveEdits(); rebuild();
+    ed.wf[step.key] = { done: !cur.done, owner: cur.owner }; saveEdits(); pushFields(t.key, ['wf'], `${step.label} marked ${cur.done ? 'not done' : 'done'}`, t); rebuild();
   } else if (act === 'wfowner') {
     const step = CONFIG.workflow.find(s => s.key === b.dataset.step); const cur = wfState(t, step);
-    personMenu(b, cur.owner, v => { const ed = editOf(t.key); ed.wf = ed.wf || {}; ed.wf[step.key] = { done: cur.done, owner: v }; saveEdits(); rebuild(); }, 'Hobro');
+    personMenu(b, cur.owner, v => { const ed = editOf(t.key); ed.wf = ed.wf || {}; ed.wf[step.key] = { done: cur.done, owner: v }; saveEdits(); pushFields(t.key, ['wf'], `${step.label} owner set to ${v || 'nobody'}`, t); rebuild(); }, 'Hobro');
   }
 });
 $('#view').addEventListener('change', e => { if (e.target.id === 'wfAll') { filt.wfAll = e.target.checked; render(); } });
@@ -7579,13 +7767,15 @@ function loadSnapshot() {
   store.del(STORE_KEY);
   setDataset({ fileName: SNAPSHOT.fileName, uploadedAt: SNAPSHOT.takenAt, headers: SNAPSHOT.headers, rows: SNAPSHOT.rows, mapping: autoMap(SNAPSHOT.headers), dateOrder: 'auto', srcTz: CONFIG.sourceTimeZone, snapshot: true }, false);
 }
-async function handleFile(file) {
+async function handleFile(file, pw) {
   if (!file) return;
+  if (SYNC && !pw) { askPassword('Uploading replaces the plan for everyone. Enter the password to continue.', p => handleFile(file, p)); return; }
   if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { toast('Please upload the .xlsx or .csv export from ClickUp.', true); return; }
   try {
     const { headers, rows } = await readFile(file);
     const ds = { fileName: file.name, uploadedAt: Date.now(), headers, rows, mapping: autoMap(headers), dateOrder: 'auto', srcTz: (dataset && dataset.srcTz) || CONFIG.sourceTimeZone, snapshot: false };
     setDataset(ds, true);
+    send({ op: 'dataset', password: pw, dataset: ds, task: '', log: `ClickUp export uploaded: ${file.name} (${tasks.length} tasks)` });
     const missing = FIELDS.filter(f => f.req && ds.mapping[f.key] < 0);
     if (missing.length) { toast(`Loaded ${tasks.length} tasks. Match the ${missing.map(f => f.label).join(' and ')} column to finish.`); openMap(); }
     else toast(`Loaded ${tasks.length} tasks from ${file.name}.`);
@@ -7610,17 +7800,27 @@ function openMap() {
 }
 $('#applyMap').onclick = () => {
   const mapping = {}; $$('#mapRows select[data-map]').forEach(s => { mapping[s.dataset.map] = +s.value; });
-  setDataset(Object.assign({}, dataset, { mapping, dateOrder: $('#dateOrder').value, srcTz: $('#srcTz').value }), !dataset.snapshot);
-  $('#mapDlg').close(); toast('Column matching updated.');
+  const next = Object.assign({}, dataset, { mapping, dateOrder: $('#dateOrder').value, srcTz: $('#srcTz').value });
+  $('#mapDlg').close();
+  if (!SYNC || dataset.snapshot) { setDataset(next, !dataset.snapshot); toast('Column matching updated.'); return; }
+  askPassword('Column matching changes the plan for everyone. Enter the password to continue.', pw => {
+    setDataset(next, true); send({ op: 'dataset', password: pw, dataset: next, task: '', log: 'Column matching updated' }); toast('Column matching updated.');
+  });
 };
-$('#resetBtn').onclick = () => { loadSnapshot(); $('#mapDlg').close(); toast('Back to the Dec 15 export. Your edits are kept.'); };
+$('#resetBtn').onclick = () => {
+  $('#mapDlg').close();
+  if (!SYNC) { loadSnapshot(); toast('Back to the Dec 15 export. Your edits are kept.'); return; }
+  askPassword('This resets the plan for everyone to the Dec 15 export. Task edits are kept. Enter the password to continue.', pw => {
+    loadSnapshot(); send({ op: 'dataset', password: pw, dataset: null, task: '', log: 'Plan reset to the Dec 15 export' }); toast('Back to the Dec 15 export. Your edits are kept.');
+  });
+};
 $('#fieldHelp').innerHTML = FIELDS.filter(f => f.help).map(f => `<tr><td><b>${esc(f.label)}</b>${f.req ? ' <span class="req">*</span>' : ''}</td><td>${esc(f.help)}</td></tr>`).join('');
 
 /* ---------------- Events ---------------- */
 let toastTimer;
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, err ? 6000 : 3000); }
-$('#uploadBtn').onclick = () => $('#fileInput').click();
-$('#fileInput').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
+$('#uploadBtn').onclick = () => { if (!SYNC) { $('#fileInput').click(); return; } askPassword('Uploading replaces the plan for everyone. Enter the password to continue.', null, true); };
+$('#fileInput').onchange = e => { const pw = uploadPw; uploadPw = ''; handleFile(e.target.files[0], pw); e.target.value = ''; };
 $('#mapBtn').onclick = openMap;
 $('#helpBtn').onclick = () => $('#helpDlg').showModal();
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
@@ -7640,7 +7840,14 @@ $('#people').onclick = e => {
   if (b.dataset.person) { filt.person = filt.person === b.dataset.person ? 'all' : b.dataset.person; filt.team = 'all'; }
   render();
 };
-$('#checkBody').addEventListener('change', e => { const c = e.target.closest('input[data-check]'); if (!c) return; const st = store.get(CHECK_KEY) || {}; st[c.dataset.check] = c.checked; store.set(CHECK_KEY, st); renderChecklist(); });
+$('#checkBody').addEventListener('change', e => {
+  const c = e.target.closest('input[data-check]'); if (!c) return;
+  if (SYNC && !userName()) { c.checked = !c.checked; withName(() => c.click()); return; }
+  const st = store.get(CHECK_KEY) || {}; st[c.dataset.check] = c.checked; store.set(CHECK_KEY, st);
+  const [gid, i] = c.dataset.check.split(':'); const g = CONFIG.checklist.find(x => x.id === gid); const item = g ? g.items[+i] : c.dataset.check;
+  send({ op: 'check', id: c.dataset.check, on: c.checked, task: 'Go-live checklist' + (g ? ' · ' + g.title : ''), log: `"${item}" ${c.checked ? 'ticked' : 'unticked'}` });
+  renderChecklist();
+});
 
 let dragDepth = 0;
 window.addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; $('#drop').classList.add('on'); } });
@@ -7651,6 +7858,7 @@ window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#dr
 (function init() {
   const saved = store.get(STORE_KEY);
   if (saved && saved.headers && saved.rows) setDataset(saved, false); else loadSnapshot();
+  if (SYNC) { migrateLocal(); flush(); poll(); setInterval(poll, 15000); window.addEventListener('focus', poll); document.addEventListener('visibilitychange', poll); }
   setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]') && !menuEl) { const y = window.scrollY; renderStrip(); renderProgress(); if (prefs.view === 'timeline') { $('#view').innerHTML = renderTimeline(applyFilters(tasks)); } window.scrollTo(0, y); } }, 60000);
 })();
 </script>
