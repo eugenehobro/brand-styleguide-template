@@ -6728,10 +6728,10 @@
 
 <dialog id="nameDlg" aria-labelledby="nameTitle" class="typo-body-14 confirm">
   <form id="nameForm">
-    <div class="dlg-head"><h2 id="nameTitle" class="typo-h5">What's your name?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-head"><h2 id="nameTitle" class="typo-h5">First, what's your name?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dlg-body">
-      <p class="note" style="margin-top:0">Your changes are shared with the team, and the change log shows who made each one. We ask once and remember it in this browser.</p>
-      <div class="brinc-input"><label class="brinc-input__label" for="nameInput">Your name</label><input id="nameInput" class="brinc-input__field" autocomplete="name" maxlength="60" required></div>
+      <p class="note" style="margin-top:0">Your changes are shared with the team, and the change log shows who made each one. We ask once and remember it in this browser. You'll make your change right after this.</p>
+      <div class="brinc-input"><label class="brinc-input__label" for="nameInput">Your name</label><input id="nameInput" class="brinc-input__field" autocomplete="name" maxlength="60" placeholder="e.g. Eugene" required><p class="brinc-input__error" id="nameErr" hidden>Enter your name here, not a link. You can add the link in the next step.</p></div>
     </div>
     <div class="dlg-foot"><span></span><div class="actions"><button class="ghost sm" type="button" data-close>Cancel</button><button class="brinc-button brinc-button--primary sm" type="submit">Continue</button></div></div>
   </form>
@@ -7196,7 +7196,9 @@ const MIGRATED_KEY = 'brincReleasePlan.migrated.v1';
 const SYNC = !!CONFIG.syncUrl;
 let outbox = store.get(OUTBOX_KEY) || [];
 let sending = false, remoteRev = store.get(REV_KEY) || 0, syncState = SYNC ? 'loading' : 'local', deferred = null, lastSync = 0;
-const userName = () => String(store.get(NAME_KEY) || '');
+/* A name, not a link or an address: the prompt opens in the middle of adding a link, so a pasted URL is the likely slip. */
+const validName = v => !!v && !/(https?:|:\/\/|www\.|\/|@)/i.test(v);
+const userName = () => { const v = String(store.get(NAME_KEY) || ''); return validName(v) ? v : ''; };
 function syncText() {
   return {
     local: 'Not connected: changes stay in this browser',
@@ -7261,10 +7263,11 @@ function migrateLocal() {
 let nameCb = null;
 function withName(fn) {
   if (!SYNC || userName()) return fn();
-  nameCb = fn; $('#nameInput').value = ''; $('#nameDlg').showModal(); $('#nameInput').focus();
+  nameCb = fn; $('#nameInput').value = ''; $('#nameErr').hidden = true; $('#nameDlg').showModal(); $('#nameInput').focus();
 }
 $('#nameForm').onsubmit = e => {
   e.preventDefault(); const v = $('#nameInput').value.trim(); if (!v) return;
+  if (!validName(v)) { $('#nameErr').hidden = false; $('#nameInput').select(); return; }
   store.set(NAME_KEY, v.slice(0, 60)); const cb = nameCb; nameCb = null; $('#nameDlg').close();
   if (cb) cb(); else toast('Name saved.');
 };
